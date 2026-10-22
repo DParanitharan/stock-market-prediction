@@ -1,0 +1,36 @@
+# Data: ignore whole directories, keep only the explanatory README
+data/*
+!data/README.md
+
+# Generated model artefacts and experiment tracking
+artifacts/
+mlruns/
+mlflow.db
+
+# Secrets and credentials (Kaggle token lives in ~/.kaggle, never here)
+.env
+.env.*
+kaggle.json
+*.pem
+*.key
+
+# Python build and tool caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/
