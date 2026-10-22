@@ -67,3 +67,11 @@ artifacts/      Git-ignored trained models and experiment-tracking files
 
 ## Setup
 
+Requires [Miniconda](https://docs.conda.io/en/latest/miniconda.html). From the repository root:
+
+```bash
+conda env create -f environment.yml   # once: creates the "stockpred" environment
+conda activate stockpred              # every new terminal
+python scripts/download_data.py       # all sources; or name some: kaggle cboe french calendar
+pytest                                # run the tests
+```

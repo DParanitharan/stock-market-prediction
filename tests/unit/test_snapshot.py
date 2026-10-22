@@ -1,0 +1,52 @@
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from stockpred.data.snapshot import MANIFEST_NAME, write_snapshot
+
+
+def _write_two_files(folder: Path) -> dict[str, Any]:
+    (folder / "a.csv").write_bytes(b"x,y\n1,2\n")
+    (folder / "sub").mkdir()
+    (folder / "sub" / "b.txt").write_bytes(b"hello")
+    return {"source": "test"}
+
+
+def test_snapshot_has_manifest_with_checksums_and_no_partial_left(tmp_path: Path) -> None:
+    target = write_snapshot(tmp_path / "snap", _write_two_files, force=False)
+
+    manifest = json.loads((target / MANIFEST_NAME).read_text())
+    assert manifest["origin"] == {"source": "test"}
+    assert sorted(manifest["files"]) == ["a.csv", "sub/b.txt"]
+    assert manifest["files"]["sub/b.txt"] == {
+        "bytes": 5,
+        "sha256": hashlib.sha256(b"hello").hexdigest(),
+    }
+    assert [p.name for p in tmp_path.iterdir()] == ["snap"]
+
+
+def test_failed_fill_never_creates_the_target(tmp_path: Path) -> None:
+    def fail(folder: Path) -> dict[str, Any]:
+        (folder / "half.csv").write_bytes(b"x")
+        raise ConnectionError("download dropped")
+
+    with pytest.raises(ConnectionError):
+        write_snapshot(tmp_path / "snap", fail, force=False)
+
+    assert not (tmp_path / "snap").exists()
+
+
+def test_existing_snapshot_is_skipped_unless_forced(tmp_path: Path) -> None:
+    calls = []
+
+    def fill(folder: Path) -> dict[str, Any]:
+        calls.append(folder)
+        return _write_two_files(folder)
+
+    for force in (False, False, True):
+        write_snapshot(tmp_path / "snap", fill, force)
+
+    assert len(calls) == 2
