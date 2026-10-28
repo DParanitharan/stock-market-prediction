@@ -46,6 +46,10 @@ def download_url_source(name: str, data_dir: Path, force: bool) -> Path:
         for file_name in file_names:
             with urllib.request.urlopen(base_url + file_name, timeout=60) as response:
                 (folder / file_name).write_bytes(response.read())
+        # Ken French ships one CSV per zip; keep the CSV so readers never need to unzip.
+        for zip_path in folder.glob("*.zip"):
+            shutil.unpack_archive(zip_path, folder)
+            zip_path.unlink()
         return {"base_url": base_url, "files": file_names}
 
     today = datetime.now(UTC).date().isoformat()
@@ -57,7 +61,13 @@ def download_kaggle(data_dir: Path, force: bool) -> Path:
         kagglehub.dataset_download(KAGGLE_HANDLE, output_dir=str(folder), force_download=True)
         # kagglehub's own download markers, not part of the dataset.
         shutil.rmtree(folder / ".complete", ignore_errors=True)
-        return {"kaggle_handle": KAGGLE_HANDLE, "kagglehub_version": kagglehub.__version__}
+        # In v3, Data/ is a byte-identical copy of Stocks/ and ETFs/ (all 8,539 SHA-256 match).
+        shutil.rmtree(folder / "Data")
+        return {
+            "kaggle_handle": KAGGLE_HANDLE,
+            "kagglehub_version": kagglehub.__version__,
+            "dropped": "Data/ (duplicate of Stocks/ and ETFs/)",
+        }
 
     return write_snapshot(data_dir / "raw" / "kaggle" / f"v{KAGGLE_VERSION}", fill, force)
 
