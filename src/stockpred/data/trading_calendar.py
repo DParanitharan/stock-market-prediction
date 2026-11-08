@@ -39,12 +39,8 @@ def nth_session_after(
     """n-th session strictly after each date, counted on the calendar, not on a ticker's rows.
     NaT when outside the calendar. `sessions` must be sorted and unique."""
     if n < 1:
-        raise ValueError(
-            "n must be at least 1"
-        )  # Cannot use negative days into the future
-    positions = sessions.searchsorted(dates, side="right") + (
-        n - 1
-    )
+        raise ValueError("n must be at least 1")  # Cannot use negative days into the future
+    positions = sessions.searchsorted(dates, side="right") + (n - 1)
     # find exactly where that day sits in your master calendar, and then
     # skips forward n trading days to find the index position of the
     # future date
@@ -53,8 +49,16 @@ def nth_session_after(
     return pd.DatetimeIndex(picked.where(~outside))
 
 
+def snapshot(data_dir: Path, labels: Mapping[str, str]) -> Path:
+    return data_dir / "external" / SOURCE / labels[SOURCE]
+
+
+def session_dates(snapshot: Path) -> pd.DatetimeIndex:
+    return pd.DatetimeIndex(load_sessions(snapshot / "nyse_schedule.csv")["session"])
+
+
 def build(data_dir: Path, labels: Mapping[str, str]) -> Interim:
-    raw = data_dir / "external" / SOURCE / labels[SOURCE]
+    raw = snapshot(data_dir, labels)
     sessions = load_sessions(raw / "nyse_schedule.csv")
     dates = sessions["session"].dt.strftime("%Y-%m-%d")
     audit = {

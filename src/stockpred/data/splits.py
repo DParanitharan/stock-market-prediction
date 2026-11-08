@@ -20,6 +20,8 @@ class Fold(NamedTuple):
     name: str
     train: pd.DatetimeIndex  # signal dates
     scored: pd.DatetimeIndex
+
+
 # Every fold will have a name (like "fold_1"), a strict list of allowed
 # train dates, and a strict list of scored (validation/test) dates.
 
