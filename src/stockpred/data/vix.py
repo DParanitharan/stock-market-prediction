@@ -19,7 +19,8 @@ FILES = {
 
 def read_close(path: Path) -> pd.Series:
     raw = pd.read_csv(path, usecols=["DATE", "CLOSE"], dtype={"DATE": "str", "CLOSE": "float64"})
-    # Cboe writes MM/DD/YYYY; the explicit format stops 03/04 being read as 3 April. Americans write dates backwards, and the world suffers for it.
+    # Cboe writes MM/DD/YYYY; the explicit format stops 03/04 being read as 3 April.
+    # Americans write dates backwards, and the world suffers for it.
     close = pd.Series(raw["CLOSE"].to_numpy(), pd.to_datetime(raw["DATE"], format="%m/%d/%Y"))
     if not close.index.is_unique:
         raise ValueError(f"{path.name}: duplicate dates")
@@ -33,12 +34,14 @@ def read_close(path: Path) -> pd.Series:
 def load_vix(folder: Path, sessions: pd.DatetimeIndex) -> tuple[pd.DataFrame, dict[str, list[str]]]:
     """Closes side by side, NA before a series starts. Returns the table and the dropped dates."""
     vix = pd.concat({name: read_close(folder / file) for name, file in FILES.items()}, axis=1)
-    # Align all four files by the date index in trading calendar
+    # Align all four files by date
     vix = vix.sort_index()
     covered = (vix.index >= sessions[0]) & (vix.index <= sessions[-1])
     dropped = {
-        "outside_calendar": vix.index[~covered], # Remove data before 2010 or after 2017
-        "not_nyse_session": vix.index[covered & ~vix.index.isin(sessions)], # Remove data on NYSE holidays
+        # Remove data before or after the calendar (1990-2025)
+        "outside_calendar": vix.index[~covered],
+        # Remove data on NYSE holidays
+        "not_nyse_session": vix.index[covered & ~vix.index.isin(sessions)],
     }
     kept = vix[vix.index.isin(sessions)].rename_axis("date").reset_index()
     return kept, {k: list(pd.DatetimeIndex(v).strftime("%Y-%m-%d")) for k, v in dropped.items()}

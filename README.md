@@ -49,6 +49,7 @@ Performance is measured by ROC-AUC, log loss, MCC and the rank correlation betwe
 - **Walk-forward evaluation:** train on the past, test on the period that follows, then roll the window forward. The training window is expanding: each step trains on all earlier data.
 - **Purge gap:** a gap of h trading days separates each training period from the test period. Labels from consecutive days overlap, so without the gap the test outcome would leak into training.
 - **No random shuffling** anywhere.
+- **The final test period (from 2016-01-04) stays unseen until the final evaluation.** No analysis, EDA, plot or report uses its returns or prices. Preprocessing only checks its rows for errors.
 
 ## Out of scope and limitations
 

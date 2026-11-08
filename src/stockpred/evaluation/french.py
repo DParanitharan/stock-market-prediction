@@ -1,5 +1,4 @@
-"""Ken French daily factors, for evaluation only (risk-free rate, factor checks of returns).
-"""
+"""Ken French daily factors, for evaluation only (risk-free rate, factor checks of returns)."""
 
 import io
 import itertools

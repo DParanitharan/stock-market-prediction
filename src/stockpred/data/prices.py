@@ -7,7 +7,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from stockpred.data import trading_calendar
+from stockpred.data import splits, trading_calendar
 from stockpred.data.snapshot import Interim, raw_origin
 
 SOURCE = "kaggle"
@@ -76,10 +76,8 @@ def quarantine(
             "non_positive_price": (prices[PRICE_COLUMNS] <= 0).any(axis=1),
             "negative_volume": prices["volume"] < 0,
             "duplicate_ticker_date": prices.duplicated(["ticker", "date"], keep=False),
-            "high_below_open_or_close": prices["high"]
-            < prices[["open", "close"]].max(axis=1),
-            "low_above_open_or_close": prices["low"]
-            > prices[["open", "close"]].min(axis=1),
+            "high_below_open_or_close": prices["high"] < prices[["open", "close"]].max(axis=1),
+            "low_above_open_or_close": prices["low"] > prices[["open", "close"]].min(axis=1),
         }
         # create a grid of true/false tests for every single row in the database
     )
@@ -125,13 +123,15 @@ def _audit(
     quarantined: pd.DataFrame,
     empty: list[str],
     sessions: pd.DatetimeIndex,
+    vault: pd.Timestamp,
 ) -> dict[str, Any]:
     last_dates = clean.groupby("ticker", observed=True)["date"].max()
     early = last_dates[last_dates < last_dates.max()]
     gaps = missing_sessions(clean, sessions)
     spy = clean.loc[clean["ticker"] == BENCHMARK, "date"]
     spy_sessions = sessions[(sessions >= spy.min()) & (sessions <= spy.max())]
-    moves = large_moves(clean, sessions)
+    # Rows from the vault are checked for errors, but their returns are never studied.
+    moves = large_moves(clean[clean["date"] < vault], sessions)
     largest = moves.loc[moves["move"].abs().nlargest(20).index]
     first_dates = clean.groupby("ticker", observed=True)["date"].min().value_counts().head(3)
     return {
@@ -159,6 +159,7 @@ def _audit(
         },
         "spy_missing_sessions": _dates(spy_sessions.difference(pd.DatetimeIndex(spy))),
         "large_moves": {
+            "before": vault.strftime("%Y-%m-%d"),
             "threshold": LARGE_MOVE,
             "count": len(moves),
             "by_year": moves["date"].dt.year.value_counts().sort_index().to_dict(),
@@ -178,6 +179,6 @@ def build(data_dir: Path, labels: Mapping[str, str]) -> Interim:
     sessions = trading_calendar.session_dates(calendar)
     prices, empty = load_prices(raw)
     clean, quarantined = quarantine(prices, sessions)
-    audit = _audit(len(prices), clean, quarantined, empty, sessions)
+    audit = _audit(len(prices), clean, quarantined, empty, sessions, splits.vault_start(sessions))
     tables = {"prices": clean, "quarantine": quarantined}
     return Interim(tables, raw_origin(data_dir, raw, calendar), audit)

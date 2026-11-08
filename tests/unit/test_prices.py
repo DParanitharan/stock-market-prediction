@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from stockpred.data.prices import large_moves, load_prices, missing_sessions, quarantine
+from stockpred.data.prices import _audit, large_moves, load_prices, missing_sessions, quarantine
 
 HEADER = "Date,Open,High,Low,Close,Volume,OpenInt"
 SESSIONS = pd.DatetimeIndex(["2016-02-24", "2016-02-25", "2016-02-26", "2016-02-29", "2016-03-01"])
@@ -97,3 +97,19 @@ def test_gaps_and_large_moves_are_counted_on_the_calendar() -> None:
 
     assert missing_sessions(prices, SESSIONS).to_dict() == {"a": 2}
     assert large_moves(prices, SESSIONS)["date"].tolist() == [pd.Timestamp("2016-02-25")]
+
+
+def test_audit_never_reports_returns_from_the_vault() -> None:
+    clean = _prices(
+        [
+            ("spy", "2016-02-24", 10.0, 10.0, 10.0, 10.0, 1),
+            ("spy", "2016-02-25", 16.0, 16.0, 16.0, 16.0, 1),  # +60% before the vault
+            ("spy", "2016-02-26", 30.0, 30.0, 30.0, 30.0, 1),  # +87% on the vault's first day
+        ]
+    )
+    no_rows = pd.DataFrame({"reason": pd.Series([], dtype="str")})
+
+    moves = _audit(3, clean, no_rows, [], SESSIONS, pd.Timestamp("2016-02-26"))["large_moves"]
+
+    assert moves["count"] == 1
+    assert [m["date"] for m in moves["largest"]] == ["2016-02-25"]

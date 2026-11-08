@@ -31,6 +31,13 @@ def year_start(sessions: pd.DatetimeIndex, year: int) -> pd.Timestamp:
     return sessions[(sessions.year == year) & (sessions.day_of_week == 0)][0]
 
 
+def vault_start(
+    sessions: pd.DatetimeIndex, config_path: Path = CONFIG_DIR / "splits.yaml"
+) -> pd.Timestamp:
+    """First vault date. No analysis or report may use returns from this date on."""
+    return year_start(sessions, yaml.safe_load(config_path.read_text())["vault_years"][0])
+
+
 def signal_block(
     sessions: pd.DatetimeIndex, start: pd.Timestamp, end: pd.Timestamp, horizon: int
 ) -> pd.DatetimeIndex:
