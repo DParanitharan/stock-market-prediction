@@ -1,0 +1,6 @@
+# Walk-forward split of signal dates; the rule is in src/stockpred/data/splits.py.
+horizon: 5                            # sessions from signal date to label end
+train_start_year: 2010
+validation_years: [2013, 2014, 2015]  # folds 1-3
+vault_years: [2016, 2017]             # final, refit
+last_price_date: "2017-11-10"         # vault labels end on or before this

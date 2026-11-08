@@ -15,13 +15,11 @@ For the 1,000 most-traded US stocks on each date (ranked by median dollar volume
 
 ### Why this framing
 
-| Alternative | Why we did not choose it |
-|---|---|
-| Predicting the price itself | Prices drift without a stable level. A "tomorrow = today" model already scores R² ≈ 0.99, so price error mostly rewards copying yesterday. Tree models cannot predict outside the price range they were trained on. Errors on a $5 stock and a $500 stock are not comparable. The dataset's adjusted prices never actually traded at those levels. |
-| Predicting the return as a number | The signal is very weak compared to the noise, and large outlier returns dominate the error. We keep it as a secondary metric: the rank correlation between p and the realised excess return. |
-| Predicting plain up or down | This is mostly a forecast of the whole market. Subtracting SPY's move isolates the part that is specific to each stock. |
-| Fixed 10%-wide return bins | Almost all weekly returns fall in the two middle bins, so the outer classes would be nearly empty. |
-| Reinforcement learning | Not allowed as the core method by the course. |
+- Predicting the price itself: a "tomorrow = today" model already scores R² ≈ 0.99, trees can't predict outside the prices they were trained on, and errors on a $5 and a $500 stock aren't comparable. The adjusted prices also never actually traded.
+- Predicting the return as a number: the signal is tiny next to the noise, and outliers dominate the error. We keep it as a secondary metric (rank correlation between p and the realised excess return).
+- Predicting plain up or down: that is mostly a forecast of the whole market. Subtracting SPY isolates what is specific to each stock.
+- Fixed 10%-wide return bins: almost all weekly returns land in the two middle bins.
+- Reinforcement learning: the course doesn't allow it as the core method.
 
 The result is informative whether or not the model finds an edge.
 
@@ -51,6 +49,7 @@ Performance is measured by ROC-AUC, log loss, MCC and the rank correlation betwe
 - **Walk-forward evaluation:** train on the past, test on the period that follows, then roll the window forward. The training window is expanding: each step trains on all earlier data.
 - **Purge gap:** a gap of h trading days separates each training period from the test period. Labels from consecutive days overlap, so without the gap the test outcome would leak into training.
 - **No random shuffling** anywhere.
+- **The final test period (from 2016-01-04) stays unseen until the final evaluation.** No analysis, EDA, plot or report uses its returns or prices. Preprocessing only checks its rows for errors.
 
 ## Out of scope and limitations
 
@@ -81,5 +80,6 @@ Requires [Miniconda](https://docs.conda.io/en/latest/miniconda.html). From the r
 conda env create -f environment.yml   # once: creates the "stockpred" environment
 conda activate stockpred              # every new terminal
 python scripts/download_data.py       # all sources; or name some: kaggle cboe french calendar
+python scripts/build_interim.py       # typed, validated Parquet tables in data/interim/
 pytest                                # run the tests
 ```

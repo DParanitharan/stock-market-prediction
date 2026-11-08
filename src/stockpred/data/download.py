@@ -1,9 +1,5 @@
-"""Download each raw data source into its own snapshot folder under the data directory.
-
-Snapshot folders are labelled by whatever determines their content: the dataset version for
-Kaggle, the library version for the calendar, and the download date for sources that are
-revised over time (Cboe, Ken French).
-"""
+"""Download each raw source into a snapshot folder, labelled by dataset version (Kaggle), library
+version (calendar) or download date (Cboe, Ken French, which revise their history)."""
 
 import shutil
 import urllib.request

@@ -3,9 +3,10 @@ import json
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
 import pytest
 
-from stockpred.data.snapshot import MANIFEST_NAME, write_snapshot
+from stockpred.data.snapshot import MANIFEST_NAME, Interim, write_interim, write_snapshot
 
 
 def _write_two_files(folder: Path) -> dict[str, Any]:
@@ -50,3 +51,19 @@ def test_existing_snapshot_is_skipped_unless_forced(tmp_path: Path) -> None:
         write_snapshot(tmp_path / "snap", fill, force)
 
     assert len(calls) == 2
+
+
+def test_interim_rerun_overwrites_with_identical_output(tmp_path: Path) -> None:
+    table = pd.DataFrame({"date": pd.to_datetime(["2013-01-02"]), "value": [1.5]})
+    interim = Interim({"t": table}, {"inputs": {}}, {"rows_dropped": 0})
+    audit_path = tmp_path / "audits" / "t.json"
+
+    hashes = []
+    for _ in range(2):
+        target = write_interim(tmp_path / "interim", interim, audit_path)
+        hashes.append(json.loads((target / MANIFEST_NAME).read_text())["files"])
+
+    assert hashes[0] == hashes[1]
+    assert sorted(p.name for p in target.iterdir()) == [MANIFEST_NAME, "t.parquet"]
+    pd.testing.assert_frame_equal(pd.read_parquet(target / "t.parquet"), table)
+    assert json.loads(audit_path.read_text()) == {"origin": {"inputs": {}}, "rows_dropped": 0}

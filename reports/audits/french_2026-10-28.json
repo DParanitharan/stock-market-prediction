@@ -1,0 +1,22 @@
+{
+  "origin": {
+    "inputs": {
+      "raw/french/2026-10-28": "67d5c0b3e316d8294ccdf764327becdc4bb20ce0438dbbbae3aa0ded089b3ba0",
+      "external/nyse_calendar/pmc-5.5.0": "d0d57f7a4070c593537235ae79ac9b24abd5a85f86969f7a3b9caebd61bd681f"
+    },
+    "crsp_release": "202609"
+  },
+  "rows": 26237,
+  "first_date": "1926-11-03",
+  "last_date": "2026-09-30",
+  "missing_values": {
+    "mkt_rf": 10319,
+    "smb": 10319,
+    "hml": 10319,
+    "rmw": 10319,
+    "cma": 10319,
+    "rf": 10319,
+    "mom": 0
+  },
+  "not_nyse_session": 0
+}
