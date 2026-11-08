@@ -38,5 +38,5 @@ markers = [
 
 [[tool.mypy.overrides]]
 # These libraries ship without type information.
-module = ["kagglehub", "pandas_market_calendars"]
+module = ["kagglehub", "pandas_market_calendars", "scipy.*", "statsmodels.*"]
 ignore_missing_imports = true

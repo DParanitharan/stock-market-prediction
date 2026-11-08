@@ -1,0 +1,9 @@
+,,cum_1_rank,cum_5_rank,cum_20_rank,cum_250_rank,ret_1_1_rank,ret_2_5_rank,ret_6_20_rank,ret_21_250_rank
+nested windows (ranked),cum_1_rank,1,0.398983,0.189867,0.0600892,,,,
+nested windows (ranked),cum_5_rank,0.398983,1,0.448524,0.12999,,,,
+nested windows (ranked),cum_20_rank,0.189867,0.448524,1,0.253991,,,,
+nested windows (ranked),cum_250_rank,0.0600892,0.12999,0.253991,1,,,,
+segments (ranked),ret_1_1_rank,,,,,1,-0.00854959,-0.00538277,0.011672
+segments (ranked),ret_2_5_rank,,,,,-0.00854959,1,-0.0174237,0.0149293
+segments (ranked),ret_6_20_rank,,,,,-0.00538277,-0.0174237,1,0.0109855
+segments (ranked),ret_21_250_rank,,,,,0.011672,0.0149293,0.0109855,1

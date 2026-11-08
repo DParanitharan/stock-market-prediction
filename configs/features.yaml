@@ -1,0 +1,10 @@
+# Universe and stock features, fixed in advance; the rules are in src/stockpred/features/.
+universe_size: 1000
+volume_window: 60       # sessions ending on the signal date
+min_volume_rows: 50     # sessions in that window that must have a row
+min_history: 252        # sessions since the first row, both ends counted
+max_lookback: 5         # sessions a segment endpoint may fall back to the last close
+# [a, b]: log return from the close b sessions back to the close a - 1 sessions back
+segments: [[1, 1], [2, 5], [6, 20], [21, 250]]
+volatility_window: 20
+min_volatility_returns: 15

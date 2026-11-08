@@ -1,0 +1,23 @@
+,,vif
+nested windows (ranked),cum_1_rank,1.18958
+nested windows (ranked),cum_5_rank,1.43577
+nested windows (ranked),cum_20_rank,1.3162
+nested windows (ranked),cum_250_rank,1.06937
+segments (ranked),ret_1_1_rank,1.00024
+segments (ranked),ret_2_5_rank,1.00061
+segments (ranked),ret_6_20_rank,1.00046
+segments (ranked),ret_21_250_rank,1.00049
+segments (raw),ret_1_1,1.00092
+segments (raw),ret_2_5,1.00249
+segments (raw),ret_6_20,1.00428
+segments (raw),ret_21_250,1.00232
+"full set, 2011-2012 (VIX9D starts 2011)",ret_1_1_rank,1.00094
+"full set, 2011-2012 (VIX9D starts 2011)",ret_2_5_rank,1.00108
+"full set, 2011-2012 (VIX9D starts 2011)",ret_6_20_rank,1.00518
+"full set, 2011-2012 (VIX9D starts 2011)",ret_21_250_rank,1.00844
+"full set, 2011-2012 (VIX9D starts 2011)",volatility_rank,1.02279
+"full set, 2011-2012 (VIX9D starts 2011)",log_dollar_volume_rank,1.00905
+"full set, 2011-2012 (VIX9D starts 2011)",vix,9.61787
+"full set, 2011-2012 (VIX9D starts 2011)",vix_vix3m,4.38283
+"full set, 2011-2012 (VIX9D starts 2011)",vix3m_vix6m,13.0994
+"full set, 2011-2012 (VIX9D starts 2011)",vix9d_vix,1.8391

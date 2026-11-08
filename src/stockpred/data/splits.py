@@ -38,6 +38,11 @@ def vault_start(
     return year_start(sessions, yaml.safe_load(config_path.read_text())["vault_years"][0])
 
 
+def read_development(path: Path, sessions: pd.DatetimeIndex, column: str = "date") -> pd.DataFrame:
+    """A Parquet table without its vault rows. The filter runs while reading, so they never load."""
+    return pd.read_parquet(path, filters=[(column, "<", vault_start(sessions))])
+
+
 def signal_block(
     sessions: pd.DatetimeIndex, start: pd.Timestamp, end: pd.Timestamp, horizon: int
 ) -> pd.DatetimeIndex:

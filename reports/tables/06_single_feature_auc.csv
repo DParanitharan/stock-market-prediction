@@ -1,0 +1,11 @@
+,auc
+ret_1_1_rank,0.497735
+ret_2_5_rank,0.493612
+ret_6_20_rank,0.498454
+ret_21_250_rank,0.510923
+volatility_rank,0.489944
+log_dollar_volume_rank,0.496473
+vix,0.505426
+vix_vix3m,0.507986
+vix3m_vix6m,0.504156
+vix9d_vix,0.500208
