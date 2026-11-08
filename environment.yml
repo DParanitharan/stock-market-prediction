@@ -10,11 +10,16 @@ dependencies:
   - pandas_market_calendars=5.5
   - pyarrow=26.0
   - pyyaml=6.0
+  - matplotlib-base=3.11
+  - scipy=1.18
+  - statsmodels=0.15
   # Development tools
   - pytest=9.1
   - ruff=0.17
   - mypy=2.4
   - pandas-stubs
   - types-pyyaml
+  - ipykernel=7.4
+  - nbstripout=0.9
   - pip:
       - -e .

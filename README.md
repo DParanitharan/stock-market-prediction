@@ -6,7 +6,7 @@ CS3244 Machine Learning (NUS, AY2026/27 Sem 1) group project, PG-06.
 
 ## Problem statement
 
-For the 1,000 most-traded US stocks on each date (ranked by median dollar volume over the previous 60 trading days, among stocks with at least 252 trading days of price history), with 2010-2017 as the development period, we predict at the **close of each trading day t** the probability that each stock's log return from the **open of trading day t+1 to the close of trading day t+5** will exceed the return of the market benchmark **SPY** over the same window.
+For the 1,000 most-traded US stocks on each date (ranked by median dollar volume over the last 60 trading days, using only days with a price and needing at least 50 of them, among stocks at least 252 trading days past their first price), with 2010-2015 as the development period and 2016-2017 kept back as the final test, we predict at the **close of each trading day t** the probability that each stock's log return from the **open of trading day t+1 to the close of trading day t+5** will exceed the return of the market benchmark **SPY** over the same window.
 
 - **Primary task:** binary classification. 1 means the stock beats SPY, 0 means it does not.
 - **Horizon:** 5 trading days, counted on the NYSE calendar, fixed in advance.
@@ -39,7 +39,7 @@ Performance is measured by ROC-AUC, log loss, MCC and the rank correlation betwe
 
 ## Feature design
 
-- **Past returns** are split into non-overlapping segments (for example the last day, days 2-5, days 6-20 and days 21-250) rather than nested windows that share their recent days. Nested windows are strongly correlated with each other, which makes linear coefficients unstable.
+- **Past returns** are split into non-overlapping segments (for example the last day, days 2-5, days 6-20 and days 21-250) rather than nested windows that share their recent days. Nested windows are strongly correlated with each other, which makes linear coefficients unstable. If a segment ends on a day without a price, the last price from up to 5 trading days earlier is used.
 - **Stock features are ranked across stocks on each date** and scaled to [-1, 1]. Ranks are robust to extreme moves, comparable across years, and can never fall outside the range seen in training.
 - **Market volatility (VIX)** enters as its level plus term-structure ratios. Because it is the same for every stock on a date, the full logistic regression also gets two interactions fixed in advance: VIX × short-term reversal and VIX × stock volatility. Tree models find interactions on their own.
 - All models use the same features.

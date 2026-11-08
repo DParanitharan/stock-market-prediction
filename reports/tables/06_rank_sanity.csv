@@ -1,0 +1,7 @@
+,min,max,missing,tied
+ret_1_1_rank,-1,1,0,0.00963958
+ret_2_5_rank,-1,1,0,0.0041127
+ret_6_20_rank,-1,1,0,0.00163607
+ret_21_250_rank,-1,1,7.61734e-05,0.000102006
+volatility_rank,-1,1,2.4508e-05,0
+log_dollar_volume_rank,-1,1,0,0
