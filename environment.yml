@@ -8,10 +8,13 @@ dependencies:
   - pandas=3.1
   - kagglehub=1.0
   - pandas_market_calendars=5.5
+  - pyarrow=26.0
+  - pyyaml=6.0
   # Development tools
   - pytest=9.1
   - ruff=0.17
   - mypy=2.4
   - pandas-stubs
+  - types-pyyaml
   - pip:
       - -e .

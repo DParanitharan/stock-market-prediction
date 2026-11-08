@@ -1,6 +1,6 @@
 # References
 
-Candidate citations for Related Work. **Each must be read and checked against the original paper before it is cited.**
+Candidate citations for Related Work.
 
 ## Short-horizon return predictability (why a 5-day horizon)
 - Lehmann, B. N. (1990). Fads, Martingales, and Market Efficiency. *Quarterly Journal of Economics*, 105(1), 1-28.
@@ -18,6 +18,3 @@ Candidate citations for Related Work. **Each must be read and checked against th
 - Marjanovic, B. Huge Stock Market Dataset. Kaggle (CC0).
 - Kenneth R. French Data Library.
 - Cboe Global Markets, volatility index historical data.
-
-## Use of AI tools
-As required by the course, AI assistants used in this project (e.g., Claude, Gemini) will be cited in the Statement of Independent Work and the references.

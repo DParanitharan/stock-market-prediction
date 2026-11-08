@@ -2,4 +2,7 @@
 
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parents[3] / "data"
+REPO_DIR = Path(__file__).resolve().parents[3]
+DATA_DIR = REPO_DIR / "data"
+CONFIG_DIR = REPO_DIR / "configs"
+AUDIT_DIR = REPO_DIR / "reports" / "audits"

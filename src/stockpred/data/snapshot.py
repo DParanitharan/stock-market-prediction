@@ -7,7 +7,9 @@ import shutil
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
+
+import pandas as pd
 
 MANIFEST_NAME = "manifest.json"
 
@@ -21,12 +23,8 @@ def _file_entry(path: Path) -> dict[str, Any]:
 
 
 def write_snapshot(target: Path, fill: Callable[[Path], dict[str, Any]], force: bool) -> Path:
-    """Run `fill` into a staging folder, add a manifest, then rename the folder to `target`.
-
-    `fill` writes the snapshot's files into the folder it is given and returns a description
-    of where they came from. The rename is the commit point: a crash or error leaves only a
-    `.partial` folder, never a `target` that looks complete.
-    """
+    """Run `fill` (writes files, returns their origin) into a `.partial` folder, add a manifest,
+    then rename it to `target`, so a crash never leaves a complete-looking `target`."""
     if (target / MANIFEST_NAME).exists() and not force:
         logger.info("Skipping %s: snapshot already exists (use --force to redo)", target)
         return target
@@ -51,4 +49,35 @@ def write_snapshot(target: Path, fill: Callable[[Path], dict[str, Any]], force: 
     shutil.rmtree(target, ignore_errors=True)
     staging.rename(target)
     logger.info("Wrote %s (%d files)", target, len(files))
+    return target
+
+
+class Interim(NamedTuple):
+    tables: dict[str, pd.DataFrame]
+    origin: dict[str, Any]
+    audit: dict[str, Any]  # rows dropped, quarantined or changed, and why
+
+
+def raw_origin(data_dir: Path, *snapshots: Path) -> dict[str, Any]:
+    """Map each input snapshot to its manifest's checksum, which pins every file in it."""
+    return {
+        "inputs": {
+            s.relative_to(data_dir).as_posix(): _file_entry(s / MANIFEST_NAME)["sha256"]
+            for s in snapshots
+        }
+    }
+
+
+def write_interim(target: Path, interim: Interim, audit_path: Path) -> Path:
+    """Overwrite `target` with one `<name>.parquet` per table, and write the audit JSON."""
+
+    def fill(folder: Path) -> dict[str, Any]:
+        for name, table in interim.tables.items():
+            table.to_parquet(folder / f"{name}.parquet", index=False)
+        return interim.origin
+
+    write_snapshot(target, fill, force=True)
+    audit_path.parent.mkdir(parents=True, exist_ok=True)
+    audit = {"origin": interim.origin, **interim.audit}
+    audit_path.write_text(json.dumps(audit, indent=2) + "\n")
     return target
