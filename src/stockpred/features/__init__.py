@@ -1,4 +1,3 @@
-"""Feature construction. Every feature must be point-in-time: computable at the Friday close of
-week t using only data available then. One definition per feature, shared by training and
-evaluation.
+"""Feature construction. Every feature for signal date t uses only data up to the close of t. One
+definition per feature, shared by training and evaluation.
 """

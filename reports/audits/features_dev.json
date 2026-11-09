@@ -1,0 +1,71 @@
+{
+  "origin": {
+    "inputs": {
+      "interim/nyse_calendar/pmc-5.5.0": "e1a524ca70771923e50e850178ab1234aa3f0769634bd9d3a6ed6233fee5c41f",
+      "interim/kaggle/v3": "d3c8c921e3a6664b86992458ceeca36ef6cdd18f1b88f4e2b1eb918438c4ecb8",
+      "interim/cboe/2026-10-22": "9f8b4bb4d33e9340006cf828b468483a6b793bfefe122f3539e9db2234f3ef72"
+    },
+    "configs": {
+      "data.yaml": "f4958e9ee862fec8447566a194226c939e29839017b1f46b44b8b552512d2e88",
+      "splits.yaml": "23177fe5fcfe440057ec57694720b4d2f5518cc8dffbbd4b64a19d742045b7af",
+      "features.yaml": "f84012083b2172a72bfd9dcc7c40d520f52dbe131223a6dc26eb80aacb0c4952"
+    }
+  },
+  "rows": 1501732,
+  "first_date": "2010-01-04",
+  "last_date": "2015-12-23",
+  "rows_per_year": {
+    "2010": 251936,
+    "2011": 248964,
+    "2012": 249969,
+    "2013": 251881,
+    "2014": 251990,
+    "2015": 246992
+  },
+  "dropped": {
+    "member_rows": 1509713,
+    "excluded_signal_dates": 2713,
+    "incomplete": 5268,
+    "missing_by_column": {
+      "ret_1_1_rank": 0,
+      "ret_2_5_rank": 0,
+      "ret_6_20_rank": 0,
+      "ret_21_250_rank": 112,
+      "volatility_rank": 13,
+      "log_dollar_volume_rank": 0,
+      "vix": 0,
+      "vix_vix3m": 0,
+      "excess_21_250": 112,
+      "excess_1_5": 0,
+      "relative_ma_gap": 0,
+      "label": 5152
+    }
+  },
+  "fold_1_training": {
+    "rows": 748870,
+    "single_input_auc": {
+      "ret_1_1_rank": 0.4977,
+      "ret_2_5_rank": 0.4937,
+      "ret_6_20_rank": 0.4985,
+      "ret_21_250_rank": 0.511,
+      "volatility_rank": 0.49,
+      "log_dollar_volume_rank": 0.4965,
+      "vix": 0.5054,
+      "vix_vix3m": 0.508,
+      "excess_21_250": 0.5108,
+      "excess_1_5": 0.4914,
+      "relative_ma_gap": 0.4979
+    },
+    "vif": {
+      "ret_1_1_rank": 1.001,
+      "ret_2_5_rank": 1.001,
+      "ret_6_20_rank": 1.002,
+      "ret_21_250_rank": 1.002,
+      "volatility_rank": 1.011,
+      "log_dollar_volume_rank": 1.01,
+      "vix": 2.351,
+      "vix_vix3m": 2.351
+    },
+    "condition_number": 7.265
+  }
+}
