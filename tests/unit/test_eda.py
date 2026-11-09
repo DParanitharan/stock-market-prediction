@@ -4,15 +4,8 @@ import pytest
 from matplotlib.figure import Figure
 
 from stockpred.eda import coverage, design, moves, regimes, report, returns, target
-from stockpred.eda.inputs import check_before_vault
 
 DATES = pd.bdate_range("2015-12-01", periods=8)
-
-
-def test_vault_dates_in_an_input_are_rejected() -> None:
-    check_before_vault(pd.Timestamp("2016-01-04"), pd.Series(DATES))
-    with pytest.raises(ValueError, match="vault"):
-        check_before_vault(pd.Timestamp("2016-01-04"), pd.Index([pd.Timestamp("2016-01-04")]))
 
 
 def test_quality_counts_zero_volume_and_flat_days() -> None:

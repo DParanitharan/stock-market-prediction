@@ -29,8 +29,9 @@ The result is informative whether or not the model finds an edge.
 
 - always predicting the majority class (the reference for accuracy)
 - always predicting the share of label 1 in the training data, an intercept-only model (the reference for log loss)
-- momentum: the sign of the stock's past h-day excess return
-- a moving-average rule
+- momentum: predict 1 if the stock beat SPY over the past year, skipping the last month
+- reversal: predict 1 if the stock lagged SPY over the past week
+- moving average: predict 1 if the stock's price relative to SPY is above its 50-day average
 - logistic regression on simple features
 
 Performance is measured by ROC-AUC, log loss, MCC and the rank correlation between p and the realised excess return. MCC turns p into a 0/1 prediction with a threshold fixed in advance: the share of label 1 in the training data. Every model is scored on exactly the same rows. Each metric gets a 95% confidence interval from a bootstrap that resamples whole dates, and models are compared with a paired test. Results must hold across slices: individual years, the 500 most-traded stocks vs the rest of the universe, and calm vs volatile markets.
@@ -41,8 +42,8 @@ Performance is measured by ROC-AUC, log loss, MCC and the rank correlation betwe
 
 - **Past returns** are split into non-overlapping segments (for example the last day, days 2-5, days 6-20 and days 21-250) rather than nested windows that share their recent days. Nested windows are strongly correlated with each other, which makes linear coefficients unstable. If a segment ends on a day without a price, the last price from up to 5 trading days earlier is used.
 - **Stock features are ranked across stocks on each date** and scaled to [-1, 1]. Ranks are robust to extreme moves, comparable across years, and can never fall outside the range seen in training.
-- **Market volatility (VIX)** enters as its level plus term-structure ratios. Because it is the same for every stock on a date, the full logistic regression also gets two interactions fixed in advance: VIX × short-term reversal and VIX × stock volatility. Tree models find interactions on their own.
-- All models use the same features.
+- **Market volatility (VIX)** enters as its level and its ratio to the 3-month VIX. Because it is the same for every stock on a date, the full logistic regression also gets two interactions fixed in advance: VIX × the days 2-5 return and VIX × stock volatility, formed after standardising inside each fold. Tree models find interactions on their own.
+- All models use the same eight features, fixed in advance, so there is no automatic feature selection. The build stops if any single feature predicts the label suspiciously well on training data, which would point to a leak.
 
 ## Validation protocol
 
@@ -81,5 +82,6 @@ conda env create -f environment.yml   # once: creates the "stockpred" environmen
 conda activate stockpred              # every new terminal
 python scripts/download_data.py       # all sources; or name some: kaggle cboe french calendar
 python scripts/build_interim.py       # typed, validated Parquet tables in data/interim/
+python scripts/build_features.py      # the model table in data/processed/, development years only
 pytest                                # run the tests
 ```

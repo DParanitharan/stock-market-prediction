@@ -68,12 +68,19 @@ def raw_origin(data_dir: Path, *snapshots: Path) -> dict[str, Any]:
     }
 
 
-def write_interim(target: Path, interim: Interim, audit_path: Path) -> Path:
-    """Overwrite `target` with one `<name>.parquet` per table, and write the audit JSON."""
+def before_vault(table: pd.DataFrame, vault: pd.Timestamp) -> pd.DataFrame:
+    return table[table["date" if "date" in table else "session"] < vault]
+
+
+def write_interim(target: Path, interim: Interim, audit_path: Path, vault: pd.Timestamp) -> Path:
+    """Overwrite `target` with one `<name>.parquet` per table, and write the audit JSON. Each table
+    also gets a `<name>.csv` for reading by eye, cut before the vault so it never shows vault rows;
+    code reads only the Parquet."""
 
     def fill(folder: Path) -> dict[str, Any]:
         for name, table in interim.tables.items():
             table.to_parquet(folder / f"{name}.parquet", index=False)
+            before_vault(table, vault).to_csv(folder / f"{name}.csv", index=False)
         return interim.origin
 
     write_snapshot(target, fill, force=True)

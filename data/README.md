@@ -21,3 +21,13 @@ Each snapshot has a `manifest.json` with its origin and the size and SHA-256 of 
 - `french` gives `factors`: the daily Fama-French five factors and momentum as decimals. They are for evaluation only and must never become a model feature.
 
 Count trading days with `trading_calendar.nth_session_after`, never by row position, since tickers have missing days.
+
+Every interim and processed `.parquet` has a `.csv` copy beside it for reading by eye. The copy stops before the vault start (2016-01-04) and is never read by code.
+
+## Processed tables
+
+`python scripts/build_features.py` writes `processed/features/dev/features.parquet` and its audit `reports/audits/features_dev.json`. It reads only data before the vault start (2016-01-04).
+
+- One row per universe member and signal date from 2010-01-04, with the raw and ranked stock features, `vix`, `vix_vix3m`, the baseline inputs, `excess` (5-day excess log return) and `label`.
+- Rows missing any feature, baseline input or label are dropped and counted, never filled. Signal dates 2011-02-10, 2011-02-16 and 2011-02-17 are dropped because of a source-wide gap on 2011-02-17.
+- Standardising and interactions are fitted inside each fold, so they are not stored.

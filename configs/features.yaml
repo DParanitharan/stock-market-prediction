@@ -8,3 +8,21 @@ max_lookback: 5         # sessions a segment endpoint may fall back to the last 
 segments: [[1, 1], [2, 5], [6, 20], [21, 250]]
 volatility_window: 20
 min_volatility_returns: 15
+# MA baseline: price relative to SPY against its mean over this many sessions
+ma_window: 50
+min_ma_rows: 40
+# Source-wide gap: SPY has no 2011-02-17 row and only 800 stocks do
+excluded_signal_dates: ["2011-02-10", "2011-02-16", "2011-02-17"]
+model_features:
+  - ret_1_1_rank
+  - ret_2_5_rank
+  - ret_6_20_rank
+  - ret_21_250_rank
+  - volatility_rank
+  - log_dollar_volume_rank
+  - vix
+  - vix_vix3m
+# A single input this far from a coin flip on training rows points to a leak (EDA: 0.490-0.511)
+auc_bounds: [0.4, 0.6]
+# Protect against data leakage since EDA showed the base rate of stocks
+# beating SPY hovers tightly around 50%
