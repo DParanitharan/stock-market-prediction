@@ -8,6 +8,8 @@ import pytest
 
 from stockpred.data.snapshot import MANIFEST_NAME, Interim, write_interim, write_snapshot
 
+VAULT = pd.Timestamp("2016-01-04")
+
 
 def _write_two_files(folder: Path) -> dict[str, Any]:
     (folder / "a.csv").write_bytes(b"x,y\n1,2\n")
@@ -60,10 +62,23 @@ def test_interim_rerun_overwrites_with_identical_output(tmp_path: Path) -> None:
 
     hashes = []
     for _ in range(2):
-        target = write_interim(tmp_path / "interim", interim, audit_path)
+        target = write_interim(tmp_path / "interim", interim, audit_path, VAULT)
         hashes.append(json.loads((target / MANIFEST_NAME).read_text())["files"])
 
     assert hashes[0] == hashes[1]
-    assert sorted(p.name for p in target.iterdir()) == [MANIFEST_NAME, "t.parquet"]
+    assert sorted(p.name for p in target.iterdir()) == [MANIFEST_NAME, "t.csv", "t.parquet"]
     pd.testing.assert_frame_equal(pd.read_parquet(target / "t.parquet"), table)
     assert json.loads(audit_path.read_text()) == {"origin": {"inputs": {}}, "rows_dropped": 0}
+
+
+@pytest.mark.parametrize("column", ["date", "session"])
+def test_csv_copy_never_shows_vault_rows_but_the_parquet_keeps_them(
+    tmp_path: Path, column: str
+) -> None:
+    table = pd.DataFrame({column: pd.to_datetime(["2015-12-31", "2016-01-04"]), "value": [1, 2]})
+    target = write_interim(
+        tmp_path / "interim", Interim({"t": table}, {}, {}), tmp_path / "t.json", VAULT
+    )
+
+    assert pd.read_csv(target / "t.csv")["value"].tolist() == [1]
+    assert len(pd.read_parquet(target / "t.parquet")) == 2

@@ -22,6 +22,8 @@ Each snapshot has a `manifest.json` with its origin and the size and SHA-256 of 
 
 Count trading days with `trading_calendar.nth_session_after`, never by row position, since tickers have missing days.
 
+Every interim and processed `.parquet` has a `.csv` copy beside it for reading by eye. The copy stops before the vault start (2016-01-04) and is never read by code.
+
 ## Processed tables
 
 `python scripts/build_features.py` writes `processed/features/dev/features.parquet` and its audit `reports/audits/features_dev.json`. It reads only data before the vault start (2016-01-04).

@@ -76,4 +76,5 @@ def build_features(audit_dir: Path = AUDIT_DIR) -> Path:
         DATA_DIR / "processed" / "features" / "dev",
         Interim({"features": table}, origin, audit),
         audit_dir / "features_dev.json",
+        data.vault,
     )
