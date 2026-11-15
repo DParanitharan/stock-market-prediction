@@ -1,21 +1,15 @@
-
-# Train Gradient Boosting model with the best parameters
+"""Train histogram-based Gradient Boosting."""
 
 import pandas as pd
-from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.ensemble import HistGradientBoostingClassifier
 
 from stockpred.features.panel import settings
+from stockpred.models.gradient_boosting_config import BEST_PARAMS
 
 
-def fit_gradient_boosting(train: pd.DataFrame) -> GradientBoostingClassifier:
+def fit_gradient_boosting(train: pd.DataFrame) -> HistGradientBoostingClassifier:
     features = settings()["model_features"]
 
-    model = GradientBoostingClassifier(
-        n_estimators=200,
-        learning_rate=0.01,
-        max_depth=2,
-        min_samples_leaf=50,
-        random_state=42,
-    )
+    model = HistGradientBoostingClassifier(**BEST_PARAMS)
 
     return model.fit(train[features], train["label"])
