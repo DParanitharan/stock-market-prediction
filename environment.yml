@@ -12,7 +12,7 @@ dependencies:
   - pyyaml=6.0
   - matplotlib-base=3.11
   - scipy=1.18
-  - scikit-learn
+  - scikit-learn=1.9
   - statsmodels=0.15
   # Development tools
   - pytest=9.1
