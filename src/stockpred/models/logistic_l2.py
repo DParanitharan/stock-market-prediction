@@ -1,12 +1,31 @@
-"""L2 logistic regression using statsmodels."""
+"""Fold-local preprocessing and L2 logistic regression."""
+
+from typing import Protocol, cast
 
 import numpy as np
+import pandas as pd
 import statsmodels.api as sm
 import statsmodels.formula.api as smf
 
 
-def prepare_fold(train, valid, features, interactions=True):
-    """Fit scaling on training data and apply it to both datasets."""
+class ModelInfo(Protocol):
+    exog_names: list[str]
+
+
+class LogisticFit(Protocol):
+    params: pd.Series
+    model: ModelInfo
+
+    def predict(self, exog: pd.DataFrame) -> pd.Series: ...
+
+
+def prepare_fold(
+    train: pd.DataFrame,
+    valid: pd.DataFrame,
+    features: list[str],
+    interactions: bool = True,
+) -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
+    """Learn scaling on training rows and apply it to both datasets."""
     train = train.copy()
     valid = valid.copy()
 
@@ -20,68 +39,64 @@ def prepare_fold(train, valid, features, interactions=True):
 
     if interactions:
         for table in (train, valid):
-            table["vix_x_reversal"] = (
-                table["vix"] * table["ret_2_5_rank"]
-            )
-            table["vix_x_volatility"] = (
-                table["vix"] * table["volatility_rank"]
-            )
+            table["vix_x_reversal"] = table["vix"] * table["ret_2_5_rank"]
+            table["vix_x_volatility"] = table["vix"] * table["volatility_rank"]
 
         terms += ["vix_x_reversal", "vix_x_volatility"]
 
     return train, valid, terms
 
 
-def fit_l2(train, terms, alpha):
-    """Fit binomial logistic regression with an L2 penalty."""
-    formula = "label ~ " + " + ".join(terms)
-
+def fit_l2(
+    train: pd.DataFrame,
+    terms: list[str],
+    alpha: float,
+) -> LogisticFit:
+    """Fit L2 logistic regression without penalising the intercept."""
     model = smf.glm(
-        formula=formula,
+        formula="label ~ " + " + ".join(terms),
         data=train,
         family=sm.families.Binomial(),
         missing="raise",
     )
 
-    # Penalise feature coefficients, but not the intercept.
     penalty = np.full(len(model.exog_names), alpha, dtype=float)
     penalty[model.exog_names.index("Intercept")] = 0.0
 
-    result = model.fit_regularized(
-        method="elastic_net",
-        alpha=penalty,
-        L1_wt=0.0,
-        refit=False,
+    result = cast(
+        LogisticFit,
+        model.fit_regularized(
+            method="elastic_net",
+            alpha=penalty,
+            L1_wt=0.0,
+            refit=False,
+        ),
     )
 
     if not np.isfinite(result.params).all():
-        raise RuntimeError("Model returned non-finite coefficients.")
+        raise RuntimeError("Non-finite model coefficients.")
 
     return result
 
 
-def log_loss(y, probability):
-    """Binary log loss; lower is better."""
-    y = np.asarray(y, dtype=float)
-    p = np.clip(np.asarray(probability), 1e-12, 1 - 1e-12)
+def log_loss(y: pd.Series, probability: pd.Series) -> float:
+    """Binary log loss; smaller is better."""
+    target = y.to_numpy(dtype=float)
+    p = np.clip(probability.to_numpy(dtype=float), 1e-12, 1 - 1e-12)
 
-    return float(
-        -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
-    )
+    return float(-np.mean(target * np.log(p) + (1 - target) * np.log(1 - p)))
 
 
-def mcc(y, prediction):
+def mcc(y: pd.Series, prediction: pd.Series) -> float:
     """Matthews correlation coefficient."""
-    y = np.asarray(y, dtype=int)
-    prediction = np.asarray(prediction, dtype=int)
+    target = y.to_numpy(dtype=int)
+    predicted = prediction.to_numpy(dtype=int)
 
-    tp = float(((y == 1) & (prediction == 1)).sum())
-    tn = float(((y == 0) & (prediction == 0)).sum())
-    fp = float(((y == 0) & (prediction == 1)).sum())
-    fn = float(((y == 1) & (prediction == 0)).sum())
+    tp = float(((target == 1) & (predicted == 1)).sum())
+    tn = float(((target == 0) & (predicted == 0)).sum())
+    fp = float(((target == 0) & (predicted == 1)).sum())
+    fn = float(((target == 1) & (predicted == 0)).sum())
 
-    denominator = np.sqrt(
-        (tp + fp) * (tp + fn) * (tn + fp) * (tn + fn)
-    )
+    denominator = float(np.sqrt((tp + fp) * (tp + fn) * (tn + fp) * (tn + fn)))
 
-    return float((tp * tn - fp * fn) / denominator) if denominator else 0.0
+    return (tp * tn - fp * fn) / denominator if denominator else 0.0
