@@ -22,6 +22,5 @@ dependencies:
   - types-pyyaml
   - ipykernel=7.4
   - nbstripout=0.9
-  - scikit-learn
   - pip:
       - -e .
