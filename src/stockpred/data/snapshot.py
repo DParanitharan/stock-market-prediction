@@ -10,8 +10,12 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 import pandas as pd
+import yaml
+
+from stockpred.utils.paths import CONFIG_DIR
 
 MANIFEST_NAME = "manifest.json"
+DATED_SOURCES = ("cboe", "french")
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +54,23 @@ def write_snapshot(target: Path, fill: Callable[[Path], dict[str, Any]], force: 
     staging.rename(target)
     logger.info("Wrote %s (%d files)", target, len(files))
     return target
+
+
+def snapshot_label(source: str, data_dir: Path) -> str:
+    """The snapshot of `source` named in configs/data.yaml. Cboe and Ken French serve only their
+    latest files, so a machine without that download date uses its newest complete download."""
+    label: str = yaml.safe_load((CONFIG_DIR / "data.yaml").read_text())[source]
+    if source not in DATED_SOURCES:
+        return label
+    downloads = sorted(
+        m.parent.name for m in (data_dir / "raw" / source).glob(f"*/{MANIFEST_NAME}")
+    )
+    if label in downloads or not downloads:
+        return label
+    logger.warning(
+        "No %s snapshot %s here, using the newest download %s", source, label, downloads[-1]
+    )
+    return downloads[-1]
 
 
 class Interim(NamedTuple):
