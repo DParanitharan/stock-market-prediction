@@ -4,12 +4,12 @@ from pathlib import Path
 from typing import NamedTuple
 
 import pandas as pd
-import yaml
 
 from stockpred.data import splits
 from stockpred.data.prices import BENCHMARK
+from stockpred.data.snapshot import snapshot_label
 from stockpred.features.panel import wide
-from stockpred.utils.paths import CONFIG_DIR, DATA_DIR
+from stockpred.utils.paths import DATA_DIR
 
 PANEL_START = "2008-01-02"  # covers the 2009 warm-up of the 250-session segment
 
@@ -27,8 +27,7 @@ class Development(NamedTuple):
 
 
 def interim(source: str, table: str) -> Path:
-    labels = yaml.safe_load((CONFIG_DIR / "data.yaml").read_text())
-    return Path(DATA_DIR / "interim" / source / labels[source] / f"{table}.parquet")
+    return DATA_DIR / "interim" / source / snapshot_label(source, DATA_DIR) / f"{table}.parquet"
 
 
 def check_before_vault(vault: pd.Timestamp, *dates: pd.Series | pd.Index) -> None:

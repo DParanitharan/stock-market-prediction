@@ -13,7 +13,7 @@ Each snapshot has a `manifest.json` with its origin and the size and SHA-256 of 
 
 ## Interim tables
 
-`python scripts/build_interim.py [SOURCE ...]` rebuilds `interim/<source>/<label>/` from the snapshots named in `configs/data.yaml`, and writes what it dropped or changed to `reports/audits/<source>_<label>.json`.
+`python scripts/build_interim.py [SOURCE ...]` rebuilds `interim/<source>/<label>/` from the snapshots named in `configs/data.yaml`, and writes what it dropped or changed to `reports/audits/<source>_<label>.json`. Cboe and Ken French serve only their latest files, so a machine without the download date named there uses its newest download of that source and logs a warning; the values before 2016 match.
 
 - `nyse_calendar` gives `sessions`: one row per session with `session`, `market_open` and `market_close` (UTC), and `half_day` (closed before 16:00 New York time).
 - `kaggle` gives `prices`, one row per ticker and session for every stock and ETF (`ticker`, `asset_type`, `date`, `open`, `high`, `low`, `close`, `volume`), and `quarantine`, the rows that failed a check with a `reason`. Rows before the calendar starts in 1990 are quarantined because they can't be checked. Prices are never filled, so tickers have missing days. The shared first date 2005-02-25 is a cut-off in the source, not a listing date.

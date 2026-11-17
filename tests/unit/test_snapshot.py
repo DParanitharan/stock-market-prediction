@@ -1,12 +1,21 @@
 import hashlib
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 import pytest
+import yaml
 
-from stockpred.data.snapshot import MANIFEST_NAME, Interim, write_interim, write_snapshot
+from stockpred.data.snapshot import (
+    MANIFEST_NAME,
+    Interim,
+    snapshot_label,
+    write_interim,
+    write_snapshot,
+)
+from stockpred.utils.paths import CONFIG_DIR
 
 VAULT = pd.Timestamp("2016-01-04")
 
@@ -82,3 +91,21 @@ def test_csv_copy_never_shows_vault_rows_but_the_parquet_keeps_them(
 
     assert pd.read_csv(target / "t.csv")["value"].tolist() == [1]
     assert len(pd.read_parquet(target / "t.parquet")) == 2
+
+
+def test_dated_source_falls_back_to_the_newest_complete_download(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    pinned = yaml.safe_load((CONFIG_DIR / "data.yaml").read_text())
+    for name in ("2099-01-01", "2099-02-01"):
+        write_snapshot(tmp_path / "raw" / "cboe" / name, _write_two_files, force=False)
+    (tmp_path / "raw" / "cboe" / "2099-03-01.partial").mkdir()
+
+    with caplog.at_level(logging.WARNING):
+        assert snapshot_label("cboe", tmp_path) == "2099-02-01"
+    assert "2099-02-01" in caplog.text
+
+    write_snapshot(tmp_path / "raw" / "cboe" / pinned["cboe"], _write_two_files, force=False)
+    assert snapshot_label("cboe", tmp_path) == pinned["cboe"]
+    assert snapshot_label("french", tmp_path) == pinned["french"]
+    assert snapshot_label("kaggle", tmp_path) == pinned["kaggle"]
