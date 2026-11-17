@@ -87,5 +87,6 @@ python scripts/score_baselines.py     # score 5 baselines on development folds 1
 python scripts/tune_random_forest.py  # tune the random forest on folds 1-3 (15-50 minutes)
 python scripts/train_logistic_l2.py   # tune logistic regression with VIX interactions; _baseline.py without
 python scripts/tune_gradient_boosting.py  # tune gradient boosting on folds 1-3 (about 7 minutes)
+python scripts/tune_mlp.py            # tune the MLP on folds 1-3 (about 75 minutes)
 pytest                                # run the tests
 ```
