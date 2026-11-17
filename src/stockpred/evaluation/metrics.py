@@ -2,24 +2,17 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import accuracy_score, log_loss, matthews_corrcoef, roc_auc_score
 
-from stockpred.data import development
-from stockpred.data.splits import make_folds
+from stockpred.data.splits import Fold
 
 
 def fold_metrics(
     predictions: pd.DataFrame,
     table: pd.DataFrame,
+    folds: list[Fold],
     probabilistic: bool,
 ) -> pd.DataFrame:
     # Evaluate predictions on each fold using training-only base rates.
-
-    sessions = pd.DatetimeIndex(
-        pd.read_parquet(
-            development.interim("nyse_calendar", "sessions"),
-            columns=["session"],
-        )["session"]
-    )
-    folds = {fold.name: fold for fold in make_folds(sessions)}
+    by_name = {fold.name: fold for fold in folds}
 
     joined = predictions.merge(
         table[["date", "ticker", "label", "excess"]],
@@ -32,7 +25,7 @@ def fold_metrics(
     results: list[dict[str, str | int | float]] = []
 
     for name, scored in joined.groupby("fold", sort=False):
-        fold = folds[str(name)]
+        fold = by_name[str(name)]
         train = table.loc[table["date"].isin(fold.train)]
         base_rate = float(train["label"].mean())
 

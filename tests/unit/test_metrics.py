@@ -1,18 +1,11 @@
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
-import pytest
 
 from stockpred.data.splits import Fold
 from stockpred.evaluation import metrics
 
 
-def test_fold_metrics(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-
+def test_fold_metrics() -> None:
     train_date = pd.Timestamp("2012-01-03")
     scored_dates = pd.to_datetime(
         [
@@ -20,32 +13,11 @@ def test_fold_metrics(
             "2013-01-03",
         ]
     )
-    sessions = pd.DatetimeIndex(
-        [
-            "2012-01-03",
-            "2013-01-02",
-            "2013-01-03",
-        ]
-    )
-    calendar_path = tmp_path / "sessions.parquet"
-    pd.DataFrame({"session": sessions}).to_parquet(calendar_path)
 
     fold = Fold(
         "fold_1",
         pd.DatetimeIndex([train_date]),
         pd.DatetimeIndex(scored_dates),
-    )
-
-    monkeypatch.setattr(
-        metrics.development,
-        "interim",
-        lambda *_args: calendar_path,
-    )
-
-    monkeypatch.setattr(
-        metrics,
-        "make_folds",
-        lambda _sessions: [fold],
     )
 
     table = pd.DataFrame(
@@ -62,7 +34,7 @@ def test_fold_metrics(
     predictions["score"] = 0.5
     predictions["prediction"] = 1
 
-    result = metrics.fold_metrics(predictions, table, True)
+    result = metrics.fold_metrics(predictions, table, [fold], True)
     row = result.iloc[0]
 
     assert row["rows"] == 6
@@ -77,7 +49,7 @@ def test_fold_metrics(
     predictions["score"] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
     predictions["prediction"] = 1
 
-    result = metrics.fold_metrics(predictions, table, False)
+    result = metrics.fold_metrics(predictions, table, [fold], False)
 
     assert np.isnan(result.iloc[0]["log_loss"])
     assert np.isnan(result.iloc[0]["log_loss_gain"])
@@ -95,7 +67,7 @@ def test_summary() -> None:
 
     result = metrics.summary(per_fold)
 
-    assert np.isclose(result.loc["auc", "mean"], 0.6)
-    assert np.isclose(result.loc["auc", "sd"], 0.1)
-    assert np.isclose(result.loc["accuracy", "mean"], 0.5)
-    assert np.isclose(result.loc["accuracy", "sd"], 0.1)
+    np.testing.assert_allclose(
+        result.loc[["auc", "accuracy"], ["mean", "sd"]].to_numpy(dtype=float),
+        [[0.6, 0.1], [0.5, 0.1]],
+    )

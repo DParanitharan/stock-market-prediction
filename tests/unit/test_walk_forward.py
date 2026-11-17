@@ -1,9 +1,15 @@
+import json
+from pathlib import Path
+from typing import Any
+
 import numpy as np
 import pandas as pd
 import pytest
+from numpy.typing import NDArray
 
 from stockpred.data.splits import Fold
-from stockpred.evaluation.walk_forward import score_folds
+from stockpred.evaluation import walk_forward
+from stockpred.evaluation.walk_forward import Inputs, score_folds, selected, tune
 from stockpred.models.baselines import Model, intercept_only, momentum
 
 
@@ -16,6 +22,7 @@ def sample_data() -> tuple[pd.DataFrame, Fold]:
             "date": [train_date, train_date, scored_date, scored_date],
             "ticker": ["A", "B", "A", "B"],
             "label": [0, 1, 1, 0],
+            "excess": [-0.01, 0.01, 0.02, -0.02],
             "excess_21_250": [-0.1, 0.2, 0.0, 0.1],
         }
     )
@@ -26,6 +33,13 @@ def sample_data() -> tuple[pd.DataFrame, Fold]:
         pd.DatetimeIndex([scored_date]),
     )
     return table, fold
+
+
+def constant(params: dict[str, Any]) -> Model:
+    def fit_predict(train: pd.DataFrame, scored: pd.DataFrame) -> NDArray[np.float64]:
+        return np.full(len(scored), params["p"], dtype=np.float64)
+
+    return Model("constant", fit_predict, True)
 
 
 def test_score_folds_columns_and_dates() -> None:
@@ -68,7 +82,7 @@ def test_probability_threshold() -> None:
     np.testing.assert_array_equal(result["prediction"].to_numpy(), [1, 1])
 
 
-def test_score_folds_determimnistic() -> None:
+def test_score_folds_deterministic() -> None:
     table, fold = sample_data()
     model = Model("momentum", momentum, False)
 
@@ -88,3 +102,37 @@ def test_reject_wrong_score_shape() -> None:
 
     with pytest.raises(ValueError, match="returned scores of shape"):
         score_folds(model, table, [fold])
+
+
+def test_tune_picks_lowest_log_loss_and_first_on_ties() -> None:
+    table, fold = sample_data()
+    data = Inputs(table, [fold], pd.Timestamp("2016-01-04"))
+
+    best, scores = tune(
+        constant, [{"p": 0.9}, {"p": 0.5, "tag": "a"}, {"p": 0.5, "tag": "b"}], data
+    )
+
+    assert best == {"p": 0.5, "tag": "a"}
+    assert scores["candidate"].tolist() == [0, 1, 2]
+
+
+def test_save_writes_settings_that_selected_reads_back(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    table, fold = sample_data()
+    features = tmp_path / "data" / "processed" / "features" / "dev"
+    features.mkdir(parents=True)
+    (features / "manifest.json").write_text("{}")
+    monkeypatch.setattr(walk_forward, "DATA_DIR", tmp_path / "data")
+    monkeypatch.setattr(walk_forward, "FEATURES", features)
+    monkeypatch.setattr(walk_forward, "REPO_DIR", tmp_path)
+    monkeypatch.setattr(walk_forward, "AUDIT_DIR", tmp_path / "audits")
+
+    walk_forward.save(
+        constant({"p": 0.5}), Inputs(table, [fold], pd.Timestamp("2016-01-04")), {"p": 0.5}
+    )
+
+    audit = json.loads((tmp_path / "audits" / "validation_constant.json").read_text())
+    assert audit["per_fold"][0]["rows"] == 2
+    assert (tmp_path / "artifacts" / "predictions" / "constant" / "predictions.parquet").exists()
+    assert selected("constant") == {"p": 0.5}

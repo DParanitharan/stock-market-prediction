@@ -32,7 +32,7 @@ def momentum(train: pd.DataFrame, scored: pd.DataFrame) -> NDArray[np.float64]:
 
 
 def reversal(train: pd.DataFrame, scored: pd.DataFrame) -> NDArray[np.float64]:
-    # Return the excess return over 1-5 days for all scored rows.
+    # Return minus the excess return over 1-5 days, so recent losers score highest.
     return -scored["excess_1_5"].to_numpy(dtype=np.float64)
 
 
