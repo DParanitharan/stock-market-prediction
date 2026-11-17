@@ -88,5 +88,6 @@ python scripts/tune_random_forest.py  # tune the random forest on folds 1-3 (15-
 python scripts/train_logistic_l2.py   # tune logistic regression with VIX interactions; _baseline.py without
 python scripts/tune_gradient_boosting.py  # tune gradient boosting on folds 1-3 (about 7 minutes)
 python scripts/tune_mlp.py            # tune the MLP on folds 1-3 (about 75 minutes)
+python scripts/build_ensembles.py     # average and stack the four tuned models (seconds)
 pytest                                # run the tests
 ```

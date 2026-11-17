@@ -1,0 +1,92 @@
+{
+  "origin": {
+    "inputs": {
+      "processed/features/dev": "9ce1ec937c699f01ad5933d63c00465b11874806666d1e7e5a0f9cad3fed2f45"
+    }
+  },
+  "settings": {
+    "members": [
+      "logistic_l2",
+      "random_forest",
+      "gradient_boosting",
+      "mlp"
+    ],
+    "rule": "mean probability"
+  },
+  "per_fold": [
+    {
+      "fold": "fold_1",
+      "rows": 245881,
+      "train_base_rate": 0.5006716787,
+      "auc": 0.5177134932,
+      "log_loss": 0.6926609471,
+      "null_log_loss": 0.6931550378,
+      "log_loss_gain": 0.0004940908,
+      "mcc": 0.0259359999,
+      "accuracy": 0.5131140674,
+      "rank_correlation": 0.0234268044
+    },
+    {
+      "fold": "fold_2",
+      "rows": 245990,
+      "train_base_rate": 0.5001170293,
+      "auc": 0.5154336079,
+      "log_loss": 0.6923642377,
+      "null_log_loss": 0.6931543251,
+      "log_loss_gain": 0.0007900875,
+      "mcc": 0.0159128933,
+      "accuracy": 0.5106061222,
+      "rank_correlation": 0.0316213564
+    },
+    {
+      "fold": "fold_3",
+      "rows": 245992,
+      "train_base_rate": 0.4970729328,
+      "auc": 0.5269039139,
+      "log_loss": 0.6917729772,
+      "null_log_loss": 0.692975881,
+      "log_loss_gain": 0.0012029038,
+      "mcc": 0.0357836101,
+      "accuracy": 0.5187282513,
+      "rank_correlation": 0.0697590011
+    }
+  ],
+  "summary": {
+    "rows": {
+      "mean": 245954.3333333333,
+      "sd": 63.5164020811
+    },
+    "train_base_rate": {
+      "mean": 0.4992872136,
+      "sd": 0.0019375728
+    },
+    "auc": {
+      "mean": 0.520017005,
+      "sd": 0.0060721993
+    },
+    "log_loss": {
+      "mean": 0.692266054,
+      "sd": 0.0004520538
+    },
+    "null_log_loss": {
+      "mean": 0.6930950813,
+      "sd": 0.0001032311
+    },
+    "log_loss_gain": {
+      "mean": 0.0008290273,
+      "sd": 0.0003560074
+    },
+    "mcc": {
+      "mean": 0.0258775011,
+      "sd": 0.0099354875
+    },
+    "accuracy": {
+      "mean": 0.5141494803,
+      "sd": 0.0041588827
+    },
+    "rank_correlation": {
+      "mean": 0.0416023873,
+      "sd": 0.0247261774
+    }
+  }
+}
