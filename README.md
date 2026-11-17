@@ -83,5 +83,6 @@ conda activate stockpred              # every new terminal
 python scripts/download_data.py       # all sources; or name some: kaggle cboe french calendar
 python scripts/build_interim.py       # typed, validated Parquet tables in data/interim/
 python scripts/build_features.py      # the model table in data/processed/, development years only
+python scripts/score_baselines.py     # score 5 baselines on development folds 1-3
 pytest                                # run the tests
 ```
