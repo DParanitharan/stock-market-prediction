@@ -1,0 +1,91 @@
+{
+  "origin": {
+    "inputs": {
+      "processed/features/dev": "9ce1ec937c699f01ad5933d63c00465b11874806666d1e7e5a0f9cad3fed2f45"
+    }
+  },
+  "settings": {
+    "n_estimators": 300,
+    "max_samples": 0.2,
+    "max_features": "sqrt",
+    "random_state": 42,
+    "max_depth": 10,
+    "min_samples_leaf": 5000
+  },
+  "per_fold": [
+    {
+      "fold": "fold_1",
+      "rows": 245881,
+      "train_base_rate": 0.5006716787,
+      "auc": 0.5170468447,
+      "log_loss": 0.6927308818,
+      "null_log_loss": 0.6931550378,
+      "log_loss_gain": 0.0004241561,
+      "mcc": 0.0246970372,
+      "accuracy": 0.5121989906,
+      "rank_correlation": 0.0284510718
+    },
+    {
+      "fold": "fold_2",
+      "rows": 245990,
+      "train_base_rate": 0.5001170293,
+      "auc": 0.5169083548,
+      "log_loss": 0.6923225392,
+      "null_log_loss": 0.6931543251,
+      "log_loss_gain": 0.000831786,
+      "mcc": 0.0268827755,
+      "accuracy": 0.5175007114,
+      "rank_correlation": 0.0290900557
+    },
+    {
+      "fold": "fold_3",
+      "rows": 245992,
+      "train_base_rate": 0.4970729328,
+      "auc": 0.5240609773,
+      "log_loss": 0.6919015509,
+      "null_log_loss": 0.692975881,
+      "log_loss_gain": 0.0010743301,
+      "mcc": 0.0333281185,
+      "accuracy": 0.5172403981,
+      "rank_correlation": 0.0641101032
+    }
+  ],
+  "summary": {
+    "rows": {
+      "mean": 245954.3333333333,
+      "sd": 63.5164020811
+    },
+    "train_base_rate": {
+      "mean": 0.4992872136,
+      "sd": 0.0019375728
+    },
+    "auc": {
+      "mean": 0.5193387256,
+      "sd": 0.0040901761
+    },
+    "log_loss": {
+      "mean": 0.692318324,
+      "sd": 0.0004146815
+    },
+    "null_log_loss": {
+      "mean": 0.6930950813,
+      "sd": 0.0001032311
+    },
+    "log_loss_gain": {
+      "mean": 0.0007767574,
+      "sd": 0.0003285615
+    },
+    "mcc": {
+      "mean": 0.0283026437,
+      "sd": 0.0044873055
+    },
+    "accuracy": {
+      "mean": 0.5156467,
+      "sd": 0.0029886395
+    },
+    "rank_correlation": {
+      "mean": 0.0405504102,
+      "sd": 0.0204057939
+    }
+  }
+}

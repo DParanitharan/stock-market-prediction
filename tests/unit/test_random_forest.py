@@ -1,41 +1,37 @@
-import json
-
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
+import pytest
 
 from stockpred.models import random_forest
 
 
-def test_fit_random_forest_uses_configured_features_and_settings(tmp_path, monkeypatch):
-    config = tmp_path / "random_forest.json"
-    params = {
-        "n_estimators": 8,
-        "max_depth": 2,
-        "min_samples_leaf": 2,
-        "max_samples": 0.5,
-        "random_state": 42,
-    }
-    config.write_text(json.dumps(params))
-    features = ["signal", "secondary"]
-    monkeypatch.setattr(random_forest, "BEST_PARAMS_PATH", config)
-    monkeypatch.setattr(random_forest, "settings", lambda: {"model_features": features})
-
+def test_model_uses_configured_features_and_returns_probabilities(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(random_forest, "settings", lambda: {"model_features": ["signal", "other"]})
+    params = {"n_estimators": 8, "max_depth": 2, "min_samples_leaf": 2, "random_state": 42}
     train = pd.DataFrame(
         {
-            "secondary": [0, 1] * 20,
-            "label": [0] * 20 + [1] * 20,
-            "ticker": ["TEST"] * 40,
-            "signal": [-1] * 20 + [1] * 20,
+            "other": [0.0, 1.0] * 20,
+            "label": [0.0] * 20 + [1.0] * 20,
+            "signal": [-1.0] * 20 + [1.0] * 20,
         }
     )
-    model = random_forest.fit_random_forest(train)
+    scored = pd.DataFrame({"signal": [-1.0, 1.0], "other": [0.0, 0.0], "unused": [9.0, -9.0]})
 
-    assert isinstance(model, RandomForestClassifier)
-    assert all(model.get_params()[name] == value for name, value in params.items())
-    assert model.feature_names_in_.tolist() == features
-    assert model.classes_.tolist() == [0, 1]
-    probabilities = model.predict_proba(train[features])
-    assert probabilities.shape == (len(train), 2)
-    np.testing.assert_allclose(probabilities.sum(axis=1), 1)
-    assert probabilities[0, 1] < probabilities[-1, 1]
+    model = random_forest.model(params)
+    first = model.fit_predict(train, scored)
+
+    assert model.name == "random_forest"
+    assert model.probabilistic
+    assert first.shape == (2,)
+    assert ((first >= 0) & (first <= 1)).all()
+    assert first[0] < first[1]
+    np.testing.assert_array_equal(first, model.fit_predict(train, scored))
+
+
+def test_grid_crosses_depth_and_leaf_with_fixed_settings() -> None:
+    pairs = {(p["max_depth"], p["min_samples_leaf"]) for p in random_forest.GRID}
+
+    assert len(random_forest.GRID) == len(pairs) == 30
+    assert all(p["n_estimators"] == 300 and p["max_samples"] == 0.2 for p in random_forest.GRID)
