@@ -1,11 +1,20 @@
 """Fold-local preprocessing and L2 logistic regression."""
 
-from typing import Protocol, cast
+from typing import Any, Protocol, cast
 
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 import statsmodels.formula.api as smf
+from numpy.typing import NDArray
+
+from stockpred.data.splits import Fold
+from stockpred.evaluation.walk_forward import load, save, tune
+from stockpred.features.panel import settings
+from stockpred.models.baselines import Model
+from stockpred.utils.paths import REPO_DIR
+
+ALPHAS = (0.0001, 0.001, 0.01, 0.03, 0.05, 0.1, 0.2, 0.3, 1.0)
 
 
 class ModelInfo(Protocol):
@@ -79,24 +88,54 @@ def fit_l2(
     return result
 
 
-def log_loss(y: pd.Series, probability: pd.Series) -> float:
-    """Binary log loss; smaller is better."""
-    target = y.to_numpy(dtype=float)
-    p = np.clip(probability.to_numpy(dtype=float), 1e-12, 1 - 1e-12)
-
-    return float(-np.mean(target * np.log(p) + (1 - target) * np.log(1 - p)))
+def grid(interactions: bool) -> list[dict[str, Any]]:
+    return [{"alpha": alpha, "interactions": interactions} for alpha in ALPHAS]
 
 
-def mcc(y: pd.Series, prediction: pd.Series) -> float:
-    """Matthews correlation coefficient."""
-    target = y.to_numpy(dtype=int)
-    predicted = prediction.to_numpy(dtype=int)
+def fit(
+    train: pd.DataFrame, scored: pd.DataFrame, params: dict[str, Any]
+) -> tuple[LogisticFit, pd.DataFrame]:
+    """Scale on the training rows, fit, and return the fit with the scaled scored rows."""
+    features = settings()["model_features"]
+    train, scored, terms = prepare_fold(
+        train[[*features, "label"]], scored[features], features, params["interactions"]
+    )
+    return fit_l2(train, terms, params["alpha"]), scored
 
-    tp = float(((target == 1) & (predicted == 1)).sum())
-    tn = float(((target == 0) & (predicted == 0)).sum())
-    fp = float(((target == 0) & (predicted == 1)).sum())
-    fn = float(((target == 1) & (predicted == 0)).sum())
 
-    denominator = float(np.sqrt((tp + fp) * (tp + fn) * (tn + fp) * (tn + fn)))
+def model(params: dict[str, Any]) -> Model:
+    def fit_predict(train: pd.DataFrame, scored: pd.DataFrame) -> NDArray[np.float64]:
+        result, scaled = fit(train, scored, params)
+        return np.asarray(result.predict(scaled), dtype=np.float64)
 
-    return (tp * tn - fp * fn) / denominator if denominator else 0.0
+    name = "logistic_l2" if params["interactions"] else "logistic_l2_plain"
+    return Model(name, fit_predict, True)
+
+
+def coefficients(params: dict[str, Any], table: pd.DataFrame, folds: list[Fold]) -> pd.DataFrame:
+    """Coefficients of each fold's fit, on the standardised features."""
+    rows = []
+    for fold in folds:
+        train = table.loc[table["date"].isin(fold.train)]
+        result, _ = fit(train, train.iloc[:0], params)
+        rows.append(
+            pd.DataFrame(
+                {"fold": fold.name, "term": result.model.exog_names, "coefficient": result.params}
+            )
+        )
+    return pd.concat(rows, ignore_index=True)
+
+
+def run(interactions: bool) -> None:
+    """Tune alpha on folds 1-3, then save the predictions, audit, tuning table and coefficients."""
+    data = load()
+    best, scores = tune(model, grid(interactions), data)
+    chosen = model(best)
+    output = REPO_DIR / "artifacts" / chosen.name
+    output.mkdir(parents=True, exist_ok=True)
+    scores.join(pd.DataFrame(grid(interactions)), on="candidate").to_csv(
+        output / "tuning_results.csv", index=False
+    )
+    coefficients(best, data.table, data.folds).to_csv(output / "coefficients.csv", index=False)
+    save(chosen, data, best)
+    print(f"{chosen.name} selected: {best}")

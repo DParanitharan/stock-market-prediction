@@ -1,19 +1,14 @@
-"""Tests for preprocessing, regularisation and prediction reuse."""
-
-from pathlib import Path
-from typing import cast
+"""Tests for preprocessing, regularisation and the shared model interface."""
 
 import numpy as np
 import pandas as pd
 import pytest
 
 from stockpred.data.splits import Fold
-from stockpred.models import logistic_experiment as experiment
-from stockpred.models.logistic_l2 import (
-    LogisticFit,
-    fit_l2,
-    prepare_fold,
-)
+from stockpred.models import logistic_l2
+from stockpred.models.logistic_l2 import fit_l2, prepare_fold
+
+FEATURES = ["vix", "ret_2_5_rank", "volatility_rank"]
 
 
 def test_validation_cannot_change_training_preparation() -> None:
@@ -60,82 +55,46 @@ def test_stronger_l2_shrinks_coefficient() -> None:
     assert strong.predict(train).between(0, 1).all()
 
 
-def test_selection_uses_log_loss_not_auc() -> None:
-    tuning = pd.DataFrame(
-        {
-            "alpha": [0.01, 0.01, 0.1, 0.1],
-            "log_loss": [0.70, 0.70, 0.69, 0.69],
-            "roc_auc": [0.60, 0.60, 0.51, 0.51],
-        }
-    )
-
-    selected, _ = experiment.select_alpha(tuning)
-
-    assert selected == 0.1
+def sample() -> pd.DataFrame:
+    rng = np.random.default_rng(0)
+    rows = pd.DataFrame(rng.normal(size=(400, 3)), columns=FEATURES)
+    rows["label"] = (rows["ret_2_5_rank"] + rng.normal(size=400) > 0).astype(float)
+    rows["date"] = np.repeat(pd.date_range("2013-01-01", periods=4), 100)
+    return rows
 
 
-def test_selected_predictions_are_not_refitted(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
+@pytest.mark.parametrize(
+    ("interactions", "name"), [(True, "logistic_l2"), (False, "logistic_l2_plain")]
+)
+def test_model_returns_probabilities_from_training_fit(
+    monkeypatch: pytest.MonkeyPatch, interactions: bool, name: str
 ) -> None:
-    dates = pd.date_range("2013-01-01", periods=4)
+    monkeypatch.setattr(logistic_l2, "settings", lambda: {"model_features": FEATURES})
+    rows = sample()
+    model = logistic_l2.model({"alpha": 0.01, "interactions": interactions})
 
-    data = pd.DataFrame(
-        {
-            "date": np.repeat(dates, 4),
-            "ticker": ["A", "B", "C", "D"] * 4,
-            "label": [0, 1, 0, 1] * 4,
-            "excess": [-0.02, 0.02, -0.01, 0.01] * 4,
-            "x": [-1.0, 1.0, -0.5, 0.5] * 4,
-        }
-    )
+    scores = model.fit_predict(rows.iloc[:300], rows.iloc[300:])
 
-    folds = [Fold("fold_1", dates[:2], dates[2:])]
-    calls: list[float] = []
+    assert model.name == name
+    assert model.probabilistic
+    assert scores.shape == (100,)
+    assert ((scores > 0) & (scores < 1)).all()
+    assert np.corrcoef(scores, rows["ret_2_5_rank"].iloc[300:])[0, 1] > 0.5
+    np.testing.assert_allclose(model.fit_predict(rows.iloc[:300], rows.iloc[300:310]), scores[:10])
 
-    class Model:
-        exog_names = ["Intercept", "x"]
 
-    class FakeFit:
-        model = Model()
-        params = pd.Series([0.0, 0.2])
+def test_grid_covers_every_alpha_once() -> None:
+    assert [p["alpha"] for p in logistic_l2.grid(True)] == list(logistic_l2.ALPHAS)
+    assert all(not p["interactions"] for p in logistic_l2.grid(False))
 
-        def __init__(self, alpha: float) -> None:
-            self.alpha = alpha
 
-        def predict(self, rows: pd.DataFrame) -> pd.Series:
-            if self.alpha == 0.01:
-                p = np.where(rows["x"] > 0, 0.7, 0.3)
-                return pd.Series(p, index=rows.index)
+def test_coefficients_one_row_per_term_and_fold(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(logistic_l2, "settings", lambda: {"model_features": FEATURES})
+    rows = sample()
+    dates = pd.DatetimeIndex(rows["date"].unique())
+    folds = [Fold("fold_1", dates[:2], dates[2:3]), Fold("fold_2", dates[:3], dates[3:])]
 
-            return pd.Series(0.5, index=rows.index)
+    table = logistic_l2.coefficients({"alpha": 0.01, "interactions": True}, rows, folds)
 
-    def fake_fit(
-        train: pd.DataFrame,
-        terms: list[str],
-        alpha: float,
-    ) -> LogisticFit:
-        calls.append(alpha)
-        return cast(LogisticFit, FakeFit(alpha))
-
-    monkeypatch.setattr(experiment, "fit_l2", fake_fit)
-
-    experiment.evaluate(
-        data,
-        folds,
-        ["x"],
-        tmp_path,
-        interactions=False,
-        alphas=(0.01, 0.1),
-    )
-
-    # Two candidates means two fits, with no extra selected-model fit.
-    assert calls == [0.01, 0.1]
-
-    saved = pd.read_csv(tmp_path / "validation_predictions.csv")
-
-    assert (saved["alpha"] == 0.01).all()
-    assert np.allclose(
-        saved["probability"],
-        [0.3, 0.7, 0.3, 0.7] * 2,
-    )
+    assert table["fold"].value_counts().to_dict() == {"fold_1": 6, "fold_2": 6}
+    assert table["term"].iloc[0] == "Intercept"

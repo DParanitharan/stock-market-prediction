@@ -4,3 +4,4 @@ Thin command-line entry points: each parses arguments and calls `src/stockpred/`
 
 - `score_baselines.py` - Scores the five fixed-rule baselines on development folds 1-3 and saves prediction snapshots and validation audits.
 - `tune_random_forest.py` - Tunes the random forest on development folds 1-3 by mean validation log loss and saves the chosen settings in its validation audit.
+- `train_logistic_l2.py` and `train_logistic_l2_baseline.py` - Tune the L2 penalty of logistic regression with and without the two VIX interactions in the same way, and save each fold's coefficients.
