@@ -1,0 +1,84 @@
+{
+  "origin": {
+    "inputs": {
+      "processed/features/dev": "9ce1ec937c699f01ad5933d63c00465b11874806666d1e7e5a0f9cad3fed2f45"
+    }
+  },
+  "settings": {},
+  "per_fold": [
+    {
+      "fold": "fold_1",
+      "rows": 245881,
+      "train_base_rate": 0.5006716787,
+      "auc": 0.5039717845,
+      "log_loss": null,
+      "null_log_loss": 0.6931550378,
+      "log_loss_gain": null,
+      "mcc": 0.0116828095,
+      "accuracy": 0.5057771849,
+      "rank_correlation": 0.0093960354
+    },
+    {
+      "fold": "fold_2",
+      "rows": 245990,
+      "train_base_rate": 0.5001170293,
+      "auc": 0.4977043963,
+      "log_loss": null,
+      "null_log_loss": 0.6931543251,
+      "log_loss_gain": null,
+      "mcc": -0.0015104149,
+      "accuracy": 0.4999593479,
+      "rank_correlation": 0.0033674195
+    },
+    {
+      "fold": "fold_3",
+      "rows": 245992,
+      "train_base_rate": 0.4970729328,
+      "auc": 0.5016082196,
+      "log_loss": null,
+      "null_log_loss": 0.692975881,
+      "log_loss_gain": null,
+      "mcc": 0.0065925617,
+      "accuracy": 0.5042481056,
+      "rank_correlation": 0.0074910737
+    }
+  ],
+  "summary": {
+    "rows": {
+      "mean": 245954.3333333333,
+      "sd": 63.5164020811
+    },
+    "train_base_rate": {
+      "mean": 0.4992872136,
+      "sd": 0.0019375728
+    },
+    "auc": {
+      "mean": 0.5010948001,
+      "sd": 0.0031650811
+    },
+    "log_loss": {
+      "mean": null,
+      "sd": null
+    },
+    "null_log_loss": {
+      "mean": 0.6930950813,
+      "sd": 0.0001032311
+    },
+    "log_loss_gain": {
+      "mean": null,
+      "sd": null
+    },
+    "mcc": {
+      "mean": 0.0055883187,
+      "sd": 0.006653696
+    },
+    "accuracy": {
+      "mean": 0.5033282128,
+      "sd": 0.0030160336
+    },
+    "rank_correlation": {
+      "mean": 0.0067515095,
+      "sd": 0.0030816016
+    }
+  }
+}
