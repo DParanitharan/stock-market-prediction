@@ -136,3 +136,17 @@ def test_save_writes_settings_that_selected_reads_back(
     assert audit["per_fold"][0]["rows"] == 2
     assert (tmp_path / "artifacts" / "predictions" / "constant" / "predictions.parquet").exists()
     assert selected("constant") == {"p": 0.5}
+
+
+def test_score_folds_hides_the_outcome_from_the_model() -> None:
+    table, fold = sample_data()
+    seen: list[str] = []
+
+    def peeking(train: pd.DataFrame, scored: pd.DataFrame) -> NDArray[np.float64]:
+        seen.extend(scored.columns)
+        return np.zeros(len(scored))
+
+    score_folds(Model("peeking", peeking, False), table, [fold])
+
+    assert "label" not in seen and "excess" not in seen
+    assert "excess_21_250" in seen

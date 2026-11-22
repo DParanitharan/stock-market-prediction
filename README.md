@@ -91,5 +91,6 @@ python scripts/train_logistic_l2.py   # tune logistic regression with VIX intera
 python scripts/tune_gradient_boosting.py  # tune gradient boosting on folds 1-3 (about 7 minutes)
 python scripts/tune_mlp.py            # tune the MLP on folds 1-3 (about 75 minutes)
 python scripts/build_ensembles.py     # average and stack the four tuned models (seconds)
+python scripts/evaluate_holdout.py    # the one-time final test on 2016-2017 (about 8 minutes)
 pytest                                # run the tests
 ```

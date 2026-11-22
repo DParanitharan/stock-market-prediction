@@ -65,3 +65,17 @@ def test_search_stage_scores_match_a_fresh_fit(monkeypatch: pytest.MonkeyPatch) 
 def test_grid_keeps_early_stopping_off() -> None:
     assert len(gradient_boosting.GRID) == 18
     assert all(p["early_stopping"] is False for p in gradient_boosting.GRID)
+
+
+def test_tree_count_rule_scales_the_last_folds_best_count() -> None:
+    scores = pd.DataFrame(
+        {
+            "candidate": [0, 0, 0, 1],
+            "fold": ["fold_2"] * 4,
+            "max_iter": [10, 20, 30, 10],
+            "log_loss": [0.70, 0.69, 0.695, 0.60],
+        }
+    )
+
+    assert gradient_boosting.last_best(scores, 0, "fold_2") == 20
+    assert gradient_boosting.scaled(260, 1_501_732, 1_250_740) == 310

@@ -42,6 +42,17 @@ def final(params: dict[str, Any]) -> dict[str, Any]:
     return {**params, "max_iter": params["final_max_iter"]}
 
 
+def scaled(count: int, rows: int, last_rows: int) -> int:
+    """The last fold's best tree count grown with the training rows, rounded to 10."""
+    return int(round(count * rows / last_rows, -1))
+
+
+def last_best(scores: pd.DataFrame, candidate: int, fold: str) -> int:
+    """The best tree count of one setting on one fold, from the search's score table."""
+    last = scores[(scores["candidate"] == candidate) & (scores["fold"] == fold)]
+    return int(last["max_iter"].to_numpy()[np.nanargmin(last["log_loss"].to_numpy())])
+
+
 def search(data: Inputs) -> tuple[dict[str, Any], pd.DataFrame]:
     """Fit each setting once per fold with the most trees and score every tree count from the
     stages, so a count costs no extra fit. Pick the lowest mean validation log loss.
@@ -76,7 +87,5 @@ def search(data: Inputs) -> tuple[dict[str, Any], pd.DataFrame]:
     best = means.iloc[int(np.nanargmin(means["log_loss"].to_numpy()))]
     candidate = int(best["candidate"])
     last_name, last_train, _ = splits[-1]
-    last = scores[(scores["candidate"] == candidate) & (scores["fold"] == last_name)]
-    last_count = int(last["max_iter"].to_numpy()[np.nanargmin(last["log_loss"].to_numpy())])
-    scaled = int(round(last_count * len(data.table) / len(last_train), -1))
-    return {**GRID[candidate], "max_iter": int(best["max_iter"]), "final_max_iter": scaled}, scores
+    trees = scaled(last_best(scores, candidate, last_name), len(data.table), len(last_train))
+    return {**GRID[candidate], "max_iter": int(best["max_iter"]), "final_max_iter": trees}, scores

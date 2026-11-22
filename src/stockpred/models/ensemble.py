@@ -69,14 +69,27 @@ def mean_ensemble(scores: pd.DataFrame) -> Model:
     return Model("ensemble_mean", fit_predict, True)
 
 
+def bounded(p: Array) -> Array:
+    # Least squares is not bounded, so refuse rather than clip.
+    if not ((p > 0) & (p < 1)).all():
+        raise ValueError("Stacked probabilities fell outside (0, 1).")
+    return p
+
+
 def stacked_ensemble(scores: pd.DataFrame) -> Model:
     def fit_predict(train: pd.DataFrame, scored: pd.DataFrame) -> Array:
         fitted = weights(train, scores)
-        p = np.asarray(fitted.predict(complete(scored, scores)), dtype=np.float64)
-        # Least squares is not bounded, so refuse rather than clip.
-        if not ((p > 0) & (p < 1)).all():
-            raise ValueError("Stacked probabilities fell outside (0, 1).")
-        return p
+        return bounded(np.asarray(fitted.predict(complete(scored, scores)), dtype=np.float64))
+
+    return Model("ensemble_stacked", fit_predict, True)
+
+
+def frozen_stack(scores: pd.DataFrame, fixed: dict[str, float]) -> Model:
+    """The stack with the weights frozen from the validation years, for the test period."""
+    coefficients = np.array([fixed[name] for name in MEMBERS])
+
+    def fit_predict(train: pd.DataFrame, scored: pd.DataFrame) -> Array:
+        return bounded(fixed["intercept"] + complete(scored, scores) @ coefficients)
 
     return Model("ensemble_stacked", fit_predict, True)
 

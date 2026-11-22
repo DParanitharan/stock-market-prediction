@@ -47,8 +47,9 @@ def score_folds(
 
         base_rate = float(train["label"].mean())
 
+        # The scored rows go in without their outcome, so no model can peek at it.
         scores = np.asarray(
-            model.fit_predict(train, scored),
+            model.fit_predict(train, scored.drop(columns=["label", "excess"], errors="ignore")),
             dtype=np.float64,
         )
 

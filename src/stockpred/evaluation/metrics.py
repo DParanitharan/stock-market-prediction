@@ -42,14 +42,7 @@ def fold_metrics(
         )
 
         model_loss = float(log_loss(y, scores, labels=[0, 1])) if probabilistic else np.nan
-
-        daily_rank = scored.groupby("date", sort=False)[["score", "excess"]].apply(
-            lambda group: (
-                group["score"].corr(group["excess"], method="spearman")
-                if group["score"].nunique() > 1 and group["excess"].nunique() > 1
-                else np.nan
-            )
-        )
+        daily_rank = daily_rank_correlation(scored)
 
         results.append(
             {
@@ -67,6 +60,17 @@ def fold_metrics(
         )
 
     return pd.DataFrame(results)
+
+
+def daily_rank_correlation(scored: pd.DataFrame) -> pd.Series:
+    """Per date: Spearman correlation of score and excess return, NaN when either is constant."""
+    return scored.groupby("date", sort=False)[["score", "excess"]].apply(
+        lambda group: (
+            group["score"].corr(group["excess"], method="spearman")
+            if group["score"].nunique() > 1 and group["excess"].nunique() > 1
+            else np.nan
+        )
+    )
 
 
 def summary(per_fold: pd.DataFrame) -> pd.DataFrame:
