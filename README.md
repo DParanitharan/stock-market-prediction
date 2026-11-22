@@ -25,7 +25,7 @@ The result is informative whether or not the model finds an edge.
 
 ## Success criteria
 
-**Tier 1, statistical (required).** On a final test period that comes after all training data and is evaluated only once, the model must beat every baseline fixed in advance:
+**Tier 1, statistical (required).** On a final test period that comes after all training data and is evaluated only once, the headline model must beat every baseline fixed in advance. The headline model is the equal-weight average of the probabilities of the four tuned models: logistic regression with the VIX interactions, random forest, gradient boosting and the MLP. The baselines are:
 
 - always predicting the majority class (the reference for accuracy)
 - always predicting the share of label 1 in the training data, an intercept-only model (the reference for log loss)
@@ -34,9 +34,11 @@ The result is informative whether or not the model finds an edge.
 - moving average: predict 1 if the stock's price relative to SPY is above its 50-day average
 - logistic regression on simple features
 
-Performance is measured by ROC-AUC, log loss, MCC and the rank correlation between p and the realised excess return. MCC turns p into a 0/1 prediction with a threshold fixed in advance: the share of label 1 in the training data. Every model is scored on exactly the same rows. Each metric gets a 95% confidence interval from a bootstrap that resamples whole dates, and models are compared with a paired test. Results must hold across slices: individual years, the 500 most-traded stocks vs the rest of the universe, and calm vs volatile markets.
+The primary metric is the daily rank correlation: on each date, the Spearman correlation between p and the realised excess return across the universe, averaged over dates. The headline model beats a baseline when the 95% interval of the difference in this metric lies above zero. Intervals come from a paired bootstrap that resamples blocks of 20 consecutive trading days, with the same blocks for every model (2,000 resamples, seed 42). The two constant baselines cannot rank stocks, so against them the headline model's own interval must lie above zero. The same comparisons must also come out positive, without intervals, in every slice: each year, the 500 most-traded stocks and the rest of the universe, and calm and volatile markets (VIX at or below its training median, or above).
 
-**Tier 2, economic (reported honestly, not required).** A strategy fixed in advance: each Friday, buy the top 10% of stocks by p in equal weights, enter at Monday's open, exit at Friday's close, with no overlapping trades. It is compared against buying and holding SPY, and against buying and holding the same universe in equal weights. We report annualised return, Sharpe ratio, maximum drawdown and turnover, both before and after transaction costs.
+ROC-AUC, log loss (as the gain over the intercept-only model, with a reliability diagram), MCC with its confusion matrix (precision, recall, F1) and the top-10% hit rate (the share of each day's top 10% that beat SPY, minus that day's overall share) are supporting evidence, reported with the same bootstrap. MCC turns p into a 0/1 prediction with a threshold fixed in advance: the share of label 1 in the training data. Every model is scored on exactly the same rows. The main result uses models trained on 2010-2015 and scored once on the whole test period; retraining with the same settings on data through 2016 and scoring 2017 is reported second.
+
+**Tier 2, economic (reported honestly, not required).** A strategy fixed in advance, using the headline model's p: at the close of each week's last trading day, pick the top 10% of stocks, buy them in equal weights at the next session's open and sell them at the close of that week's last trading day. Trades never overlap, and a week with a holiday holds four sessions. Stocks tied at the 10% cut-off, here and in the hit rate, share the remaining places equally. Weekly returns average simple returns across stocks, not log returns. The strategy is compared against buying and holding SPY, and against buying and holding the same universe in equal weights. We report annualised return, Sharpe ratio (with the risk-free rate from Ken French's data), maximum drawdown, turnover (the share of picks that change from one week to the next) and the alpha left after the Fama-French five factors and momentum. Each buy and each sell costs 5 basis points of the amount traded in the main result, with 0 and 10 basis points alongside, plus the break-even cost: the cost per trade at which the strategy's average weekly return after costs equals SPY's over the same holding windows.
 
 ## Feature design
 
@@ -89,5 +91,6 @@ python scripts/train_logistic_l2.py   # tune logistic regression with VIX intera
 python scripts/tune_gradient_boosting.py  # tune gradient boosting on folds 1-3 (about 7 minutes)
 python scripts/tune_mlp.py            # tune the MLP on folds 1-3 (about 75 minutes)
 python scripts/build_ensembles.py     # average and stack the four tuned models (seconds)
+python scripts/evaluate_holdout.py    # the one-time final test on 2016-2017 (about 8 minutes)
 pytest                                # run the tests
 ```

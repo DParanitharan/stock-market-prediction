@@ -132,3 +132,19 @@ def test_stacking_refuses_probabilities_outside_zero_and_one() -> None:
 
     with pytest.raises(ValueError, match="outside"):
         ensemble.stacked_ensemble(scores_of(table, folds)).fit_predict(train, scored)
+
+
+def test_frozen_stack_applies_the_fixed_weights() -> None:
+    table, folds = sample()
+    scores = scores_of(table, folds)
+    scored = table[table["date"].isin(folds[1].scored)]
+    fixed = {"intercept": 0.1, "signal": 0.5, "noise": 0.3}
+
+    found = ensemble.frozen_stack(scores, fixed).fit_predict(table.iloc[:0], scored)
+
+    expected = scored[["date", "ticker"]].merge(scores, on=["date", "ticker"])
+    np.testing.assert_allclose(found, 0.1 + 0.5 * expected["signal"] + 0.3 * expected["noise"])
+    with pytest.raises(ValueError, match="outside"):
+        ensemble.frozen_stack(scores, fixed | {"intercept": 0.9}).fit_predict(
+            table.iloc[:0], scored
+        )

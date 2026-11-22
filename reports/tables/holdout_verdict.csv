@@ -1,0 +1,13 @@
+evaluation,baseline,rule,estimate,lower_95,upper_95,weakest_slice,weakest_slice_lead,passed
+final,majority,own interval,0.00409984,-0.0317347,0.0390855,volatile,-0.0424986,False
+final,intercept_only,own interval,0.00409984,-0.0317347,0.0390855,volatile,-0.0424986,False
+final,momentum,difference,0.00910929,-0.0128644,0.0348882,rest,0.00290427,False
+final,reversal,difference,0.00073764,-0.046679,0.0372839,volatile,-0.0461732,False
+final,moving_average,difference,0.0137393,-0.0172867,0.0524856,volatile,-0.0604049,False
+final,logistic_l2_plain,difference,0.000747697,-0.00933242,0.0157836,volatile,-0.00709606,False
+refit,majority,own interval,0.0417964,-0.00676212,0.0881689,rest,0.0349358,False
+refit,intercept_only,own interval,0.0417964,-0.00676212,0.0881689,rest,0.0349358,False
+refit,momentum,difference,0.0115219,-0.040871,0.0591409,rest,-0.00160937,False
+refit,reversal,difference,0.0322385,-0.039806,0.0939369,rest,0.0219673,False
+refit,moving_average,difference,0.038714,0.00630849,0.0726135,rest,0.036752,True
+refit,logistic_l2_plain,difference,0.00126219,-0.0253311,0.0247426,rest,-0.00534719,False
