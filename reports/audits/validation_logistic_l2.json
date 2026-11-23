@@ -4,6 +4,10 @@
       "processed/features/dev": "9ce1ec937c699f01ad5933d63c00465b11874806666d1e7e5a0f9cad3fed2f45"
     }
   },
+  "code": {
+    "commit": "f02da16dbf427e332213d48c6ad267a60799c0a5",
+    "uncommitted_changes": false
+  },
   "settings": {
     "alpha": 0.05,
     "interactions": true
