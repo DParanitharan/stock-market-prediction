@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -5,8 +7,10 @@ import pytest
 from stockpred.data.splits import Fold
 from stockpred.evaluation import holdout
 from stockpred.evaluation.holdout import CONSTANT, HEADLINE, TIER_1_BASELINES
+from stockpred.models import gradient_boosting
 
 RULES = [b for b in TIER_1_BASELINES if b not in CONSTANT]
+TRAIN, DAYS = pd.Timestamp("2016-12-01"), pd.bdate_range("2017-01-09", periods=3)
 
 
 def intervals(leads: dict[str, float], own: float) -> pd.DataFrame:
@@ -107,24 +111,27 @@ def test_check_estimates_refuses_a_mismatch() -> None:
         holdout.check_estimates(metrics.assign(auc=0.53), table)
 
 
-def test_a_slice_without_rows_is_kept_empty_and_left_out_of_the_verdict() -> None:
-    train, days = pd.Timestamp("2016-12-01"), pd.bdate_range("2017-01-09", periods=3)
-    dates = [train, train, *np.repeat(days, 2)]
-    table = pd.DataFrame({"date": dates, "ticker": ["a", "b"] * 4})
+def refit() -> holdout.Scoring:
+    """Stocks a and b on one training day and three scored days, with every column joined."""
+    table = pd.DataFrame({"date": [TRAIN, TRAIN, *np.repeat(DAYS, 2)], "ticker": ["a", "b"] * 4})
     table["label"] = [0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0]
     table["excess"] = [-0.1, 0.1, -0.2, 0.2, 0.3, -0.3, -0.1, 0.4]
     table["log_dollar_volume_rank"], table["vix"] = [-1.0, 1.0] * 4, 12.0
-    fold = Fold("refit", pd.DatetimeIndex([train]), days)
+    fold = Fold("refit", pd.DatetimeIndex([TRAIN]), DAYS)
     data = holdout.Vault(
-        table, days, {"refit": fold}, pd.DataFrame(), pd.DataFrame(), pd.DataFrame()
+        table, DAYS, {"refit": fold}, pd.DataFrame(), pd.DataFrame(), pd.DataFrame()
     )
-    prediction = table[table["date"].isin(days)][["date", "ticker"]].reset_index(drop=True)
+    return holdout.Scoring(data, fold, 0.5, 16.0, DAYS)
+
+
+def test_a_slice_without_rows_is_kept_empty_and_left_out_of_the_verdict() -> None:
+    s = refit()
+    table = s.data.table
+    prediction = table[table["date"].isin(DAYS)][["date", "ticker"]].reset_index(drop=True)
     prediction = prediction.assign(fold="refit", score=[0.4, 0.6, 0.7, 0.3, 0.5, 0.6], prediction=1)
     scored = prediction.merge(table, on=["date", "ticker"], how="left")
 
-    found = holdout.slice_metrics(
-        prediction, scored, holdout.Scoring(data, fold, 0.5, 16.0, days), True
-    )
+    found = holdout.slice_metrics(prediction, scored, s, True)
 
     rows = found.set_index("slice")["rows"]
     assert rows["volatile"] == 0 and rows["calm"] == 6
@@ -132,3 +139,46 @@ def test_a_slice_without_rows_is_kept_empty_and_left_out_of_the_verdict() -> Non
     empty.loc[empty["slice"] == "calm", "rank_correlation"] = np.nan
     leads = dict.fromkeys(RULES, 0.02)
     assert holdout.verdict(intervals(leads, 0.04), empty)["passed"].all()
+
+
+def test_every_scored_row_needs_an_outcome() -> None:
+    prediction = pd.DataFrame(
+        {"date": DAYS[0], "ticker": ["a", "c"], "fold": "refit", "score": 0.5, "prediction": 1}
+    )
+
+    with pytest.raises(ValueError, match="no outcome"):
+        holdout.per_model(prediction, True, refit())
+
+
+def test_scored_dates_must_be_consecutive_sessions() -> None:
+    data = refit().data
+
+    assert holdout.scoring("refit", data).base_rate == 0.5
+    gap = data._replace(folds={"refit": Fold("refit", pd.DatetimeIndex([TRAIN]), DAYS[[0, 2]])})
+    with pytest.raises(ValueError, match="not consecutive"):
+        holdout.scoring("refit", gap)
+
+
+def test_tree_rule_must_give_the_saved_final_count(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    days = pd.bdate_range("2013-01-01", periods=4)
+    folds = {
+        "fold_1": Fold("fold_1", days[:2], days[2:3]),
+        "final": Fold("final", days[:3], days[3:]),
+        "refit": Fold("refit", days, days[3:]),
+    }
+    table = pd.DataFrame({"date": np.repeat(days, 10)})
+    data = holdout.Vault(table, days, folds, pd.DataFrame(), pd.DataFrame(), pd.DataFrame())
+    (tmp_path / "gradient_boosting").mkdir()
+    pd.DataFrame(
+        {"candidate": 0, "fold": "fold_1", "max_iter": [10, 20], "log_loss": [0.70, 0.69]}
+    ).to_csv(tmp_path / "gradient_boosting" / "tuning_results.csv", index=False)
+    saved = {**gradient_boosting.GRID[0], "max_iter": 20, "final_max_iter": 30}
+    monkeypatch.setattr(holdout, "ARTIFACT_DIR", tmp_path)
+    monkeypatch.setattr(holdout, "selected", lambda name: saved)
+
+    assert holdout.gradient_boosting_trees(data) == {"final": 30, "refit": 40}
+    monkeypatch.setattr(holdout, "selected", lambda name: saved | {"final_max_iter": 40})
+    with pytest.raises(ValueError, match="tree-count rule"):
+        holdout.gradient_boosting_trees(data)

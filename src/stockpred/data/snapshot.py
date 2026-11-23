@@ -13,6 +13,7 @@ import pandas as pd
 import yaml
 
 from stockpred.utils.paths import CONFIG_DIR
+from stockpred.utils.provenance import code_version
 
 MANIFEST_NAME = "manifest.json"
 DATED_SOURCES = ("cboe", "french")
@@ -94,9 +95,9 @@ def before_vault(table: pd.DataFrame, vault: pd.Timestamp) -> pd.DataFrame:
 
 
 def write_interim(target: Path, interim: Interim, audit_path: Path, vault: pd.Timestamp) -> Path:
-    """Overwrite `target` with one `<name>.parquet` per table, and write the audit JSON. Each table
-    also gets a `<name>.csv` for reading by eye, cut before the vault so it never shows vault rows;
-    code reads only the Parquet."""
+    """Overwrite `target` with one `<name>.parquet` per table, and write the audit JSON with the
+    data and code it came from. Each table also gets a `<name>.csv` for reading by eye, cut before
+    the vault so it never shows vault rows; code reads only the Parquet."""
 
     def fill(folder: Path) -> dict[str, Any]:
         for name, table in interim.tables.items():
@@ -106,6 +107,6 @@ def write_interim(target: Path, interim: Interim, audit_path: Path, vault: pd.Ti
 
     write_snapshot(target, fill, force=True)
     audit_path.parent.mkdir(parents=True, exist_ok=True)
-    audit = {"origin": interim.origin, **interim.audit}
+    audit = {"origin": interim.origin, "code": code_version(), **interim.audit}
     audit_path.write_text(json.dumps(audit, indent=2) + "\n")
     return target

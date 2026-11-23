@@ -18,7 +18,7 @@ def test_excess_return_runs_from_next_open_to_horizon_close_minus_the_benchmark(
 def test_excess_return_is_undefined_without_an_entry_open() -> None:
     open_ = pd.DataFrame({"x": [1.0, np.nan, 1, 1], "spy": [1.0, 1, 1, 1]}, DATES[:4])
     close = open_.fillna(1.0)
-    assert np.isnan(excess_returns(open_, close, 1, "spy").iloc[0, 0])
+    assert np.isnan(excess_returns(open_, close, 1, "spy")["x"].iloc[0])
 
 
 def test_label_is_one_only_when_strictly_beating_the_benchmark() -> None:

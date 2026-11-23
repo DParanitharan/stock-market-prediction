@@ -16,6 +16,7 @@ from stockpred.data.snapshot import (
     write_snapshot,
 )
 from stockpred.utils.paths import CONFIG_DIR
+from stockpred.utils.provenance import code_version
 
 VAULT = pd.Timestamp("2016-01-04")
 
@@ -77,7 +78,8 @@ def test_interim_rerun_overwrites_with_identical_output(tmp_path: Path) -> None:
     assert hashes[0] == hashes[1]
     assert sorted(p.name for p in target.iterdir()) == [MANIFEST_NAME, "t.csv", "t.parquet"]
     pd.testing.assert_frame_equal(pd.read_parquet(target / "t.parquet"), table)
-    assert json.loads(audit_path.read_text()) == {"origin": {"inputs": {}}, "rows_dropped": 0}
+    audit = json.loads(audit_path.read_text())
+    assert audit == {"origin": {"inputs": {}}, "code": code_version(), "rows_dropped": 0}
 
 
 @pytest.mark.parametrize("column", ["date", "session"])

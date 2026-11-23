@@ -55,6 +55,44 @@ def test_a_stock_without_a_last_trade_is_valued_at_its_last_close() -> None:
     assert marked.iloc[0].tolist() == [False, True]
 
 
+def test_factors_must_cover_every_held_session() -> None:
+    days = between(CALENDAR, "2016-01-11", "2016-01-15")
+    table = pd.DataFrame({"entry": [days[0]], "exit": [days[-1]]})
+    daily = pd.DataFrame({"rf": 0.01}, index=days)
+
+    assert strategy.compounded(daily, table, CALENDAR).loc[0, "rf"] == pytest.approx(1.01**5 - 1)
+    with pytest.raises(ValueError, match="No factor data for the week of 2016-01-11"):
+        strategy.compounded(daily.drop(days[2]), table, CALENDAR)
+
+
+def test_every_pick_needs_a_holding_return() -> None:
+    signal = pd.Timestamp("2016-01-08")
+    tickers = [f"t{i}" for i in range(10)]
+    predictions = pd.DataFrame({"date": signal, "ticker": tickers, "score": np.arange(10.0)})
+    table = pd.DataFrame({"signal": [signal]})
+    returns = pd.DataFrame([np.full(10, 0.01)], columns=tickers)
+    marked = returns.isna()
+
+    assert strategy.portfolio(predictions, table, returns, marked)["gross"].iloc[0] == 0.01
+    with pytest.raises(ValueError, match="A pick on 2016-01-08 has no holding return"):
+        strategy.portfolio(predictions, table, returns.assign(t9=np.nan), marked)
+
+
+def test_every_benchmark_needs_a_return_each_week() -> None:
+    signal, exit_ = pd.Timestamp("2016-01-08"), pd.Timestamp("2016-01-15")
+    table = pd.DataFrame({"signal": [signal], "exit": [exit_]})
+    rows = pd.DataFrame({"date": signal, "ticker": ["a", "b"]})
+    returns = pd.DataFrame({"a": [0.01], "b": [0.03], BENCHMARK: [0.02]})
+    close = pd.DataFrame({BENCHMARK: [100.0, 101.0]}, index=[signal, exit_])
+
+    found = strategy.benchmarks(rows, table, returns, returns.isna(), close)
+
+    assert found["universe"].iloc[0] == pytest.approx(0.02)
+    assert found["spy_held"].iloc[0] == pytest.approx(0.01)
+    with pytest.raises(ValueError, match="no return"):
+        strategy.benchmarks(rows, table, returns.assign(b=np.nan), returns.isna(), close)
+
+
 def test_costs_fall_on_each_buy_and_sell_and_break_even_meets_spy() -> None:
     rng = np.random.default_rng(1)
     gross, spy = pd.Series(rng.normal(0.004, 0.02, 60)), pd.Series(rng.normal(0.001, 0.015, 60))

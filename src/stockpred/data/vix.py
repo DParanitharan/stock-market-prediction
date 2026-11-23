@@ -20,15 +20,12 @@ FILES = {
 def read_close(path: Path) -> pd.Series:
     raw = pd.read_csv(path, usecols=["DATE", "CLOSE"], dtype={"DATE": "str", "CLOSE": "float64"})
     # Cboe writes MM/DD/YYYY; the explicit format stops 03/04 being read as 3 April.
-    # Americans write dates backwards, and the world suffers for it.
     close = pd.Series(raw["CLOSE"].to_numpy(), pd.to_datetime(raw["DATE"], format="%m/%d/%Y"))
     if not close.index.is_unique:
         raise ValueError(f"{path.name}: duplicate dates")
     if not (close > 0).all():
         raise ValueError(f"{path.name}: missing or non-positive closes")
     return close
-    # crashes the pipeline if Cboe accidentally published the same date twice,
-    # or if the VIX price is missing, zero, or negative
 
 
 def load_vix(folder: Path, sessions: pd.DatetimeIndex) -> tuple[pd.DataFrame, dict[str, list[str]]]:

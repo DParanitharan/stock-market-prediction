@@ -71,7 +71,7 @@ notebooks/      Exploration and figures only; logic lives in src/
 reports/        Generated outputs: audits/, figures/, tables/
 scripts/        Thin command-line entry points calling src/
 src/stockpred/  The library: data, features, labels, models, evaluation, pipeline, utils
-tests/          unit/, property/, data/ (contracts), integration/, fixtures/
+tests/          unit/ and data/ (contracts)
 artifacts/      Git-ignored trained models and experiment-tracking files
 ```
 

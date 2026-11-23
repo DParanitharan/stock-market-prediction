@@ -1,3 +1,5 @@
+from typing import Any
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -37,7 +39,7 @@ def market(seed: int = 0) -> dict[str, pd.DataFrame]:
     }
 
 
-def build(data: dict[str, pd.DataFrame]) -> tuple[pd.DataFrame, dict]:
+def build(data: dict[str, pd.DataFrame]) -> tuple[pd.DataFrame, dict[str, Any]]:
     first = pd.Series(DATES[0], ["a", "b", "c", "d"])
     return model_table(
         data["close"],
@@ -63,7 +65,7 @@ def test_baseline_inputs_are_relative_to_the_benchmark() -> None:
 
 def test_vix_features_are_the_level_and_the_3_month_ratio_by_date() -> None:
     vix = pd.DataFrame({"date": DATES[:2], "vix": [10.0, 30.0], "vix3m": [20.0, 20.0]})
-    assert vix_features(vix).loc[DATES[1]].tolist() == [30.0, 1.5]
+    assert vix_features(vix).loc[DATES[1]].to_numpy().tolist() == [30.0, 1.5]
 
 
 def test_table_keeps_complete_rows_outside_excluded_dates_and_counts_the_rest() -> None:

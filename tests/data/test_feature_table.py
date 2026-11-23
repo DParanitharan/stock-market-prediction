@@ -36,7 +36,7 @@ def test_a_valid_table_passes() -> None:
     ],
 )
 def test_each_broken_contract_is_rejected(
-    column: str, row: int, value: object, problem: str
+    column: str, row: int, value: str | float | pd.Timestamp, problem: str
 ) -> None:
     table = good()
     table.loc[row, column] = value

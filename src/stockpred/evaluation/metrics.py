@@ -1,3 +1,5 @@
+"""Validation metrics per fold, the daily rank correlation, and their mean and SD across folds."""
+
 import numpy as np
 import pandas as pd
 from sklearn.metrics import accuracy_score, log_loss, matthews_corrcoef, roc_auc_score
@@ -11,7 +13,7 @@ def fold_metrics(
     folds: list[Fold],
     probabilistic: bool,
 ) -> pd.DataFrame:
-    # Evaluate predictions on each fold using training-only base rates.
+    """Each fold's metrics, with the null log loss from that fold's training base rate."""
     by_name = {fold.name: fold for fold in folds}
 
     joined = predictions.merge(
@@ -74,7 +76,7 @@ def daily_rank_correlation(scored: pd.DataFrame) -> pd.Series:
 
 
 def summary(per_fold: pd.DataFrame) -> pd.DataFrame:
-    # Calculate mean and sample SD of each numeric metric across folds.
+    """Mean and sample SD of each numeric metric across folds."""
     metrics = per_fold.select_dtypes(include="number")
     result = metrics.agg(["mean", "std"]).T
     return result.rename(columns={"std": "sd"})

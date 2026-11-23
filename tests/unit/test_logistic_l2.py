@@ -1,8 +1,11 @@
 """Tests for preprocessing, regularisation and the shared model interface."""
 
+from types import SimpleNamespace
+
 import numpy as np
 import pandas as pd
 import pytest
+import statsmodels.api as sm
 
 from stockpred.data.splits import Fold
 from stockpred.models import logistic_l2
@@ -53,6 +56,17 @@ def test_stronger_l2_shrinks_coefficient() -> None:
 
     assert abs(strong.params["x"]) < abs(weak.params["x"])
     assert strong.predict(train).between(0, 1).all()
+
+
+def test_non_finite_coefficients_are_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Real inputs cannot reach this check (statsmodels refuses inf and NaN first), so the solver
+    # is replaced by one that diverged.
+    diverged = SimpleNamespace(params=pd.Series([np.nan, 0.0]))
+    monkeypatch.setattr(sm.GLM, "fit_regularized", lambda *args, **kwargs: diverged)
+    train = pd.DataFrame({"x": [0.0, 1.0, 2.0, 3.0], "label": [0.0, 1.0, 0.0, 1.0]})
+
+    with pytest.raises(RuntimeError, match="Non-finite"):
+        fit_l2(train, ["x"], 0.1)
 
 
 def sample() -> pd.DataFrame:

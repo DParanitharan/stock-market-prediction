@@ -24,6 +24,7 @@ from stockpred.models import Model, gradient_boosting, logistic_l2, mlp, random_
 from stockpred.models.baselines import BASELINES
 from stockpred.models.ensemble import KEYS, MEMBERS, frozen_stack, mean_ensemble
 from stockpred.utils.paths import ARTIFACT_DIR, AUDIT_DIR, CONFIG_DIR, DATA_DIR
+from stockpred.utils.provenance import code_version
 from stockpred.utils.report import MUTED, save_figure, save_table
 
 HEADLINE = "ensemble_mean"
@@ -386,6 +387,7 @@ def write(results: dict[str, Results]) -> None:
     origin = raw_origin(DATA_DIR, *(development.interim(*i).parent for i in INPUTS))
     audit = {
         "origin": origin | {"configs": configs},
+        "code": code_version(),
         "settings": {n: selected(n) for n in [*MEMBERS, "logistic_l2_plain", "ensemble_stacked"]},
         "bootstrap": {
             "block": bootstrap.BLOCK,

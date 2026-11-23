@@ -51,7 +51,7 @@ def test_moments_are_robust_to_one_outlier() -> None:
 
 def test_autocorrelation_of_an_alternating_series_is_negative() -> None:
     panel = pd.DataFrame({"a": [1.0, -1] * 10})
-    assert returns.autocorrelation(panel, range(1, 3), min_obs=5).loc[1, "a"] < -0.9
+    assert returns.autocorrelation(panel, range(1, 3), min_obs=5)["a"].loc[1] < -0.9
 
 
 def test_cross_sectional_correlation_is_one_for_persistent_ranks() -> None:
@@ -128,7 +128,7 @@ def test_feature_effect_reports_raw_z_next_to_rank() -> None:
     )
     found = pd.DataFrame({"date": [DATES[0]], "ticker": ["c"], "kind": ["other"]})
     out = moves.feature_effect(found, features)
-    assert out.loc["other", "max_abs_rank"] == 1 and out.loc["other", "max_abs_raw_z"] > 100
+    assert out["max_abs_rank"].loc["other"] == 1 and out["max_abs_raw_z"].loc["other"] > 100
 
 
 def test_a_near_copy_dominates_the_explained_variance() -> None:

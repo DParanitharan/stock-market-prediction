@@ -1,3 +1,2 @@
-"""Pipeline steps that wire the library modules together. Each step is idempotent, parameterised by
-logical dates, and records the settings it ran with.
-"""
+"""Pipeline steps that wire the library together: the interim tables, the feature table and model
+tuning. Each step writes its outputs with an audit of what they were built from."""

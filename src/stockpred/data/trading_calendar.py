@@ -24,7 +24,6 @@ def load_sessions(path: Path) -> pd.DataFrame:
         }
     )
     sessions["half_day"] = sessions["market_close"].dt.tz_convert("America/New_York").dt.hour < 16
-    # convert to NY time to check for half days, since the UTC close shifts with daylight saving
 
     if not (sessions["session"].is_monotonic_increasing and sessions["session"].is_unique):
         raise ValueError("Sessions must be unique and sorted")
@@ -39,11 +38,8 @@ def nth_session_after(
     """n-th session strictly after each date, counted on the calendar, not on a ticker's rows.
     NaT when outside the calendar. `sessions` must be sorted and unique."""
     if n < 1:
-        raise ValueError("n must be at least 1")  # Cannot use negative days into the future
+        raise ValueError("n must be at least 1")
     positions = sessions.searchsorted(dates, side="right") + (n - 1)
-    # find exactly where that day sits in your master calendar, and then
-    # skips forward n trading days to find the index position of the
-    # future date
     outside = (positions >= len(sessions)) | (dates < sessions[0])
     picked = sessions[np.minimum(positions, len(sessions) - 1)]
     return pd.DatetimeIndex(picked.where(~outside))
