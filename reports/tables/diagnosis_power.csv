@@ -1,0 +1,7 @@
+baseline,standard_error,validation_lead,power
+majority,0.0180667,0.0416024,0.634105
+intercept_only,0.0180667,0.0416024,0.634105
+momentum,0.012182,0.0101817,0.130471
+reversal,0.0214195,0.0344242,0.362111
+moving_average,0.0177994,0.0348509,0.499209
+logistic_l2_plain,0.00640727,0.00461209,0.107461

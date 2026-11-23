@@ -1,0 +1,113 @@
+evaluation,model,baseline,rule,estimate,lower_95,upper_95,weakest_slice,weakest_slice_lead,passed
+final,ensemble_mean,majority,own interval,0.00409984,-0.0317347,0.0390855,volatile,-0.0424986,False
+final,ensemble_mean,intercept_only,own interval,0.00409984,-0.0317347,0.0390855,volatile,-0.0424986,False
+final,ensemble_mean,momentum,difference,0.00910929,-0.0128644,0.0348882,rest,0.00290427,False
+final,ensemble_mean,reversal,difference,0.00073764,-0.046679,0.0372839,volatile,-0.0461732,False
+final,ensemble_mean,moving_average,difference,0.0137393,-0.0172867,0.0524856,volatile,-0.0604049,False
+final,ensemble_mean,logistic_l2_plain,difference,0.000747697,-0.00933242,0.0157836,volatile,-0.007096,False
+final,ensemble_stacked,majority,own interval,0.00448291,-0.030873,0.0394125,volatile,-0.0419573,False
+final,ensemble_stacked,intercept_only,own interval,0.00448291,-0.030873,0.0394125,volatile,-0.0419573,False
+final,ensemble_stacked,momentum,difference,0.00949236,-0.0133699,0.0361523,rest,0.00256537,False
+final,ensemble_stacked,reversal,difference,0.00112071,-0.0460468,0.0381246,volatile,-0.0456319,False
+final,ensemble_stacked,moving_average,difference,0.0141224,-0.0155687,0.0527074,volatile,-0.0598636,False
+final,ensemble_stacked,logistic_l2_plain,difference,0.00113077,-0.010772,0.0175436,volatile,-0.0065547,False
+final,logistic_l2,majority,own interval,0.00371782,-0.0309618,0.0373926,volatile,-0.0401929,False
+final,logistic_l2,intercept_only,own interval,0.00371782,-0.0309618,0.0373926,volatile,-0.0401929,False
+final,logistic_l2,momentum,difference,0.00872727,-0.0131849,0.0345056,rest,0.00170318,False
+final,logistic_l2,reversal,difference,0.000355616,-0.0466844,0.0364123,volatile,-0.0438675,False
+final,logistic_l2,moving_average,difference,0.0133573,-0.0164095,0.0520628,volatile,-0.0580992,False
+final,logistic_l2,logistic_l2_plain,difference,0.000365673,-0.0119336,0.0162549,volatile,-0.0047903,False
+final,random_forest,majority,own interval,0.00494088,-0.0304784,0.0392299,volatile,-0.0408559,False
+final,random_forest,intercept_only,own interval,0.00494088,-0.0304784,0.0392299,volatile,-0.0408559,False
+final,random_forest,momentum,difference,0.00995034,-0.0132456,0.0382646,rest,0.00314952,False
+final,random_forest,reversal,difference,0.00157868,-0.0442987,0.037864,volatile,-0.0445305,False
+final,random_forest,moving_average,difference,0.0145804,-0.0149735,0.052475,volatile,-0.0587622,False
+final,random_forest,logistic_l2_plain,difference,0.00158874,-0.0110555,0.0191003,volatile,-0.0054533,False
+final,gradient_boosting,majority,own interval,0.00408315,-0.0323589,0.0376489,volatile,-0.03946,False
+final,gradient_boosting,intercept_only,own interval,0.00408315,-0.0323589,0.0376489,volatile,-0.03946,False
+final,gradient_boosting,momentum,difference,0.0090926,-0.012857,0.0340653,rest,0.00354874,False
+final,gradient_boosting,reversal,difference,0.000720952,-0.0475587,0.0369431,volatile,-0.0431346,False
+final,gradient_boosting,moving_average,difference,0.0137226,-0.0176934,0.0511864,volatile,-0.0573663,False
+final,gradient_boosting,logistic_l2_plain,difference,0.000731009,-0.00911793,0.0139707,volatile,-0.0040574,False
+final,mlp,majority,own interval,0.0029389,-0.0324205,0.0374819,volatile,-0.0435048,False
+final,mlp,intercept_only,own interval,0.0029389,-0.0324205,0.0374819,volatile,-0.0435048,False
+final,mlp,momentum,difference,0.00794835,-0.0117427,0.0325571,rest,0.00219909,False
+final,mlp,reversal,difference,-0.000423306,-0.0464899,0.0339494,volatile,-0.0471794,False
+final,mlp,moving_average,difference,0.0125784,-0.0177683,0.0514477,volatile,-0.0614111,False
+final,mlp,logistic_l2_plain,difference,-0.000413248,-0.00804788,0.0116811,volatile,-0.0081022,False
+final,logistic_l2_plain,majority,own interval,0.00335214,-0.0334772,0.0345587,volatile,-0.0354026,False
+final,logistic_l2_plain,intercept_only,own interval,0.00335214,-0.0334772,0.0345587,volatile,-0.0354026,False
+final,logistic_l2_plain,momentum,difference,0.00836159,-0.00756811,0.0238541,rest,0.00394469,False
+final,logistic_l2_plain,reversal,difference,-1.00574e-05,-0.045526,0.0300861,volatile,-0.0390772,False
+final,logistic_l2_plain,moving_average,difference,0.0129916,-0.0210567,0.0501755,volatile,-0.0533089,False
+final,momentum,majority,own interval,-0.00500945,-0.039153,0.0261547,volatile,-0.0491285,False
+final,momentum,intercept_only,own interval,-0.00500945,-0.039153,0.0261547,volatile,-0.0491285,False
+final,momentum,reversal,difference,-0.00837165,-0.051961,0.0225972,volatile,-0.0528031,False
+final,momentum,moving_average,difference,0.00463004,-0.0309277,0.0442631,volatile,-0.0670348,False
+final,momentum,logistic_l2_plain,difference,-0.00836159,-0.0238541,0.00756811,volatile,-0.0137259,False
+final,reversal,majority,own interval,0.0033622,-0.0147735,0.0302922,2016,-0.00251953,False
+final,reversal,intercept_only,own interval,0.0033622,-0.0147735,0.0302922,2016,-0.00251953,False
+final,reversal,momentum,difference,0.00837165,-0.0225972,0.051961,2017,-0.0203149,False
+final,reversal,moving_average,difference,0.0130017,-0.0193862,0.0650367,volatile,-0.0142317,False
+final,reversal,logistic_l2_plain,difference,1.00574e-05,-0.0300861,0.045526,2017,-0.028467,False
+final,moving_average,majority,own interval,-0.00963949,-0.041643,0.0104269,2016,-0.0177301,False
+final,moving_average,intercept_only,own interval,-0.00963949,-0.041643,0.0104269,2016,-0.0177301,False
+final,moving_average,momentum,difference,-0.00463004,-0.0442631,0.0309277,2017,-0.0307033,False
+final,moving_average,reversal,difference,-0.0130017,-0.0650367,0.0193862,calm,-0.0180732,False
+final,moving_average,logistic_l2_plain,difference,-0.0129916,-0.0501755,0.0210567,2017,-0.0388554,False
+refit,ensemble_mean,majority,own interval,0.0417964,-0.00676212,0.0881689,rest,0.0349358,False
+refit,ensemble_mean,intercept_only,own interval,0.0417964,-0.00676212,0.0881689,rest,0.0349358,False
+refit,ensemble_mean,momentum,difference,0.0115219,-0.040871,0.0591409,rest,-0.0016094,False
+refit,ensemble_mean,reversal,difference,0.0322385,-0.039806,0.0939369,rest,0.0219673,False
+refit,ensemble_mean,moving_average,difference,0.038714,0.00630849,0.0726135,rest,0.036752,True
+refit,ensemble_mean,logistic_l2_plain,difference,0.00126219,-0.0253311,0.0247426,rest,-0.0053472,False
+refit,ensemble_stacked,majority,own interval,0.0398692,-0.00980698,0.086547,rest,0.031582,False
+refit,ensemble_stacked,intercept_only,own interval,0.0398692,-0.00980698,0.086547,rest,0.031582,False
+refit,ensemble_stacked,momentum,difference,0.00959469,-0.0455079,0.0595137,rest,-0.0049632,False
+refit,ensemble_stacked,reversal,difference,0.0303113,-0.0450538,0.0938984,rest,0.0186135,False
+refit,ensemble_stacked,moving_average,difference,0.0367869,0.00573846,0.0682715,rest,0.0333982,True
+refit,ensemble_stacked,logistic_l2_plain,difference,-0.000664969,-0.0320272,0.0269909,rest,-0.008701,False
+refit,logistic_l2,majority,own interval,0.0367216,-0.00944286,0.0795723,rest,0.0311341,False
+refit,logistic_l2,intercept_only,own interval,0.0367216,-0.00944286,0.0795723,rest,0.0311341,False
+refit,logistic_l2,momentum,difference,0.00644711,-0.0431918,0.0503593,rest,-0.0054111,False
+refit,logistic_l2,reversal,difference,0.0271637,-0.0481212,0.0899734,rest,0.0181656,False
+refit,logistic_l2,moving_average,difference,0.0336393,0.00724852,0.0606569,top_500,0.0320125,True
+refit,logistic_l2,logistic_l2_plain,difference,-0.00381255,-0.0334773,0.0205166,rest,-0.0091489,False
+refit,random_forest,majority,own interval,0.0399362,-0.010878,0.0857179,rest,0.0301934,False
+refit,random_forest,intercept_only,own interval,0.0399362,-0.010878,0.0857179,rest,0.0301934,False
+refit,random_forest,momentum,difference,0.00966174,-0.048905,0.0636931,rest,-0.0063518,False
+refit,random_forest,reversal,difference,0.0303784,-0.0416628,0.0924166,rest,0.0172249,False
+refit,random_forest,moving_average,difference,0.0368539,0.00221664,0.07212,rest,0.0320096,True
+refit,random_forest,logistic_l2_plain,difference,-0.00059792,-0.0335221,0.0294047,rest,-0.0100896,False
+refit,gradient_boosting,majority,own interval,0.0397007,-0.00578041,0.0817291,rest,0.0327121,False
+refit,gradient_boosting,intercept_only,own interval,0.0397007,-0.00578041,0.0817291,rest,0.0327121,False
+refit,gradient_boosting,momentum,difference,0.00942625,-0.0453203,0.0575782,rest,-0.0038331,False
+refit,gradient_boosting,reversal,difference,0.0301429,-0.0387934,0.0869408,rest,0.0197436,False
+refit,gradient_boosting,moving_average,difference,0.0366184,0.00516902,0.0687582,rest,0.0345283,True
+refit,gradient_boosting,logistic_l2_plain,difference,-0.000833416,-0.028286,0.0224797,rest,-0.0075709,False
+refit,mlp,majority,own interval,0.0420594,0.000791185,0.0849253,rest,0.0394805,True
+refit,mlp,intercept_only,own interval,0.0420594,0.000791185,0.0849253,rest,0.0394805,True
+refit,mlp,momentum,difference,0.0117849,-0.0281111,0.0494394,rest,0.0029353,False
+refit,mlp,reversal,difference,0.0325015,-0.0266809,0.0875956,rest,0.026512,False
+refit,mlp,moving_average,difference,0.038977,0.00312248,0.0767596,top_500,0.0346005,True
+refit,mlp,logistic_l2_plain,difference,0.00152521,-0.0078787,0.0102388,rest,-0.0008025,False
+refit,logistic_l2_plain,majority,own interval,0.0405342,0.00349479,0.0803892,rest,0.040283,True
+refit,logistic_l2_plain,intercept_only,own interval,0.0405342,0.00349479,0.0803892,rest,0.040283,True
+refit,logistic_l2_plain,momentum,difference,0.0102597,-0.0225927,0.0425075,rest,0.0037378,False
+refit,logistic_l2_plain,reversal,difference,0.0309763,-0.0216272,0.0800362,rest,0.0273145,False
+refit,logistic_l2_plain,moving_average,difference,0.0374518,0.000898519,0.0802297,top_500,0.0309087,True
+refit,momentum,majority,own interval,0.0302745,-0.00625888,0.065303,top_500,0.0239577,False
+refit,momentum,intercept_only,own interval,0.0302745,-0.00625888,0.065303,top_500,0.0239577,False
+refit,momentum,reversal,difference,0.0207166,-0.0369824,0.0705678,top_500,0.0177565,False
+refit,momentum,moving_average,difference,0.0271922,-0.0162112,0.0731985,top_500,0.0135436,False
+refit,momentum,logistic_l2_plain,difference,-0.0102597,-0.0425075,0.0225927,top_500,-0.0173651,False
+refit,reversal,majority,own interval,0.00955789,-0.0238821,0.0521284,top_500,0.00620118,False
+refit,reversal,intercept_only,own interval,0.00955789,-0.0238821,0.0521284,top_500,0.00620118,False
+refit,reversal,momentum,difference,-0.0207166,-0.0705678,0.0369824,rest,-0.0235767,False
+refit,reversal,moving_average,difference,0.00647556,-0.0542174,0.0796402,top_500,-0.00421292,False
+refit,reversal,logistic_l2_plain,difference,-0.0309763,-0.0800362,0.0216272,top_500,-0.0351216,False
+refit,moving_average,majority,own interval,0.00308232,-0.0322421,0.0378815,rest,-0.0018162,False
+refit,moving_average,intercept_only,own interval,0.00308232,-0.0322421,0.0378815,rest,-0.0018162,False
+refit,moving_average,momentum,difference,-0.0271922,-0.0731985,0.0162112,rest,-0.0383614,False
+refit,moving_average,reversal,difference,-0.00647556,-0.0796402,0.0542174,rest,-0.0147847,False
+refit,moving_average,logistic_l2_plain,difference,-0.0374518,-0.0802297,-0.000898519,rest,-0.0420992,False

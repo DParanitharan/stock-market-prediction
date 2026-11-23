@@ -1,5 +1,6 @@
 """The final evaluation: refit the frozen models, score the test period once, and report Tier 1
-and Tier 2 as the README fixes them. This is the only code that reads the vault."""
+and Tier 2 as the README fixes them. Only this module and the diagnosis that explains its results
+read the vault."""
 
 import hashlib
 import json
