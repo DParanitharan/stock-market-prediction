@@ -13,7 +13,6 @@ STEPS: dict[str, Callable[[Path, Mapping[str, str]], Interim]] = {
     vix.SOURCE: vix.build,
     french.SOURCE: french.build,
 }
-# Maps string to the function that knows how to build it
 
 
 def build_interim(source: str, labels: Mapping[str, str], data_dir: Path, audit_dir: Path) -> Path:

@@ -30,8 +30,8 @@ URL_SOURCES = {
     ),
 }
 
-# Starts with the VIX history (1990) and runs past the Kaggle data (ends 2017) to leave room
-# for the planned post-2017 out-of-time test.
+# Covers the VIX history (from 1990) and the Kaggle data (to 2017). The end left room for a
+# post-2017 test that was later dropped; moving it would change the calendar snapshot.
 CALENDAR_START, CALENDAR_END = "1990-01-01", "2025-12-31"
 
 

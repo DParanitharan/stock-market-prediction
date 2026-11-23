@@ -52,7 +52,9 @@ def holding_returns(
 def compounded(
     daily: pd.DataFrame, table: pd.DataFrame, calendar: pd.DatetimeIndex
 ) -> pd.DataFrame:
-    """Daily returns compounded over each week's held sessions; every session must have one."""
+    """Daily returns compounded over each week's held sessions; every session must have one. Ken
+    French's factors run from close to close, so a week's factor returns include the night before
+    entry, which the strategy never holds."""
     rows = []
     for entry, exit_ in zip(table["entry"], table["exit"], strict=True):
         window = daily.reindex(calendar[(calendar >= entry) & (calendar <= exit_)])
@@ -116,6 +118,13 @@ def benchmarks(
     return series
 
 
+def factor_fit(weekly: pd.Series, factors: pd.DataFrame) -> Any:
+    """Weekly returns regressed on the factors, with Newey-West standard errors."""
+    return sm.OLS(weekly.to_numpy(), sm.add_constant(factors.to_numpy())).fit(
+        cov_type="HAC", cov_kwds={"maxlags": HAC_LAGS}
+    )
+
+
 def summary(
     gross: pd.Series, rf: pd.Series, factors: pd.DataFrame, cost_bps: float = 0
 ) -> dict[str, float]:
@@ -124,9 +133,7 @@ def summary(
     net = (1 - cost_bps / 10_000) ** 2 * (1 + gross) - 1
     excess = net - rf
     wealth = (1 + net).cumprod()
-    fit = sm.OLS(excess.to_numpy(), sm.add_constant(factors.to_numpy())).fit(
-        cov_type="HAC", cov_kwds={"maxlags": HAC_LAGS}
-    )
+    fit = factor_fit(excess, factors)
     return {
         "annual_return": float(wealth.iloc[-1] ** (WEEKS_PER_YEAR / len(net)) - 1),
         "annual_volatility": float(net.std() * np.sqrt(WEEKS_PER_YEAR)),

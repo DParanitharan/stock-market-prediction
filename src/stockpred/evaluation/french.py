@@ -31,7 +31,6 @@ def read_factors(path: Path) -> tuple[pd.DataFrame, str]:
     release = re.search(r"(\d{6}) CRSP database", text)
     if release is None:
         raise ValueError(f"{path.name}: no CRSP release in the header")
-    # If this stamp is missing, the crash to prevent using unverified data
     lines = text.splitlines()
     # The column row is the first line starting with a comma (the date column has no name).
     # Data rows run from there to the first blank line; the text and footer are skipped.

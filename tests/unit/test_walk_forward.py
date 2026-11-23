@@ -10,7 +10,8 @@ from numpy.typing import NDArray
 from stockpred.data.splits import Fold
 from stockpred.evaluation import walk_forward
 from stockpred.evaluation.walk_forward import Inputs, score_folds, selected, tune
-from stockpred.models.baselines import Model, intercept_only, momentum
+from stockpred.models import Model
+from stockpred.models.baselines import intercept_only, momentum
 
 
 def sample_data() -> tuple[pd.DataFrame, Fold]:
@@ -125,7 +126,7 @@ def test_save_writes_settings_that_selected_reads_back(
     (features / "manifest.json").write_text("{}")
     monkeypatch.setattr(walk_forward, "DATA_DIR", tmp_path / "data")
     monkeypatch.setattr(walk_forward, "FEATURES", features)
-    monkeypatch.setattr(walk_forward, "REPO_DIR", tmp_path)
+    monkeypatch.setattr(walk_forward, "ARTIFACT_DIR", tmp_path / "artifacts")
     monkeypatch.setattr(walk_forward, "AUDIT_DIR", tmp_path / "audits")
 
     walk_forward.save(

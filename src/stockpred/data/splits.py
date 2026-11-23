@@ -22,10 +22,6 @@ class Fold(NamedTuple):
     scored: pd.DatetimeIndex
 
 
-# Every fold will have a name (like "fold_1"), a strict list of allowed
-# train dates, and a strict list of scored (validation/test) dates.
-
-
 def year_start(sessions: pd.DatetimeIndex, year: int) -> pd.Timestamp:
     """First Monday session of `year`."""
     return sessions[(sessions.year == year) & (sessions.day_of_week == 0)][0]
@@ -47,8 +43,6 @@ def signal_block(
     sessions: pd.DatetimeIndex, start: pd.Timestamp, end: pd.Timestamp, horizon: int
 ) -> pd.DatetimeIndex:
     label_end = nth_session_after(sessions, sessions, horizon)
-    # This calculates the exact closing date of the 5-day prediction
-    # window for every single day in the calendar.
     return sessions[(sessions >= start) & (label_end < end)]
 
 
@@ -72,8 +66,4 @@ def make_folds(
     folds = [fold(f"fold_{i + 1}", starts[i], starts[i + 1]) for i in range(n)]
     if include_vault:
         folds += [fold("final", starts[n], vault_end), fold("refit", starts[n + 1], vault_end)]
-        # builds the "final" fold (the Frozen Model approach:
-        # trains 2010-2015, scores 2016-2017)
-        # builds the "refit" fold (same settings, retrained
-        # 2010-2016, scores 2017)
     return folds

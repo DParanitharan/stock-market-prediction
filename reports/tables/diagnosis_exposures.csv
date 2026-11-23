@@ -1,0 +1,16 @@
+compared_with,validation,test
+ensemble_stacked,0.985506,0.992115
+logistic_l2,0.947775,0.967497
+random_forest,0.938798,0.96706
+gradient_boosting,0.926224,0.976915
+mlp,0.968506,0.977161
+logistic_l2_plain,0.896018,0.898907
+momentum,0.590699,0.656515
+reversal,0.147377,0.0995853
+moving_average,0.0835874,0.120739
+ret_1_1_rank,-0.0774741,-0.120711
+ret_2_5_rank,-0.128593,-0.0567199
+ret_6_20_rank,0.0590745,0.0893493
+ret_21_250_rank,0.590699,0.656515
+volatility_rank,-0.661637,-0.757805
+log_dollar_volume_rank,-0.0215779,0.0639717

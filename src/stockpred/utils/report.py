@@ -12,10 +12,8 @@ from matplotlib.axes import Axes
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.figure import Figure
 
-from stockpred.utils.paths import REPO_DIR
+from stockpred.utils.paths import FIGURE_DIR, TABLE_DIR
 
-FIGURES = REPO_DIR / "reports" / "figures"
-TABLES = REPO_DIR / "reports" / "tables"
 # Colour-blind-checked categorical order; slots 3-4 sit below 3:1 contrast, so every chart has a
 # legend and its numbers are also saved as a table.
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"]
@@ -46,14 +44,14 @@ mpl.rcParams.update(
 )
 
 
-def save_figure(figure: Figure, name: str, folder: Path = FIGURES) -> Path:
+def save_figure(figure: Figure, name: str, folder: Path = FIGURE_DIR) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{name}.png"
     figure.savefig(path, dpi=150, bbox_inches="tight")
     return path
 
 
-def save_table(table: pd.DataFrame | pd.Series, name: str, folder: Path = TABLES) -> Path:
+def save_table(table: pd.DataFrame | pd.Series, name: str, folder: Path = TABLE_DIR) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{name}.csv"
     table.to_csv(path, float_format="%.6g")

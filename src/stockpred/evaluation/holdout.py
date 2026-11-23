@@ -1,5 +1,6 @@
 """The final evaluation: refit the frozen models, score the test period once, and report Tier 1
-and Tier 2 as the README fixes them. This is the only code that reads the vault."""
+and Tier 2 as the README fixes them. Only this module and the diagnosis that explains its results
+read the vault."""
 
 import hashlib
 import json
@@ -15,16 +16,17 @@ from sklearn.metrics import f1_score, precision_score, recall_score
 from stockpred.data import development, splits
 from stockpred.data.snapshot import raw_origin
 from stockpred.data.splits import Fold
-from stockpred.eda.report import MUTED, save_figure, save_table
 from stockpred.evaluation import bootstrap, strategy
 from stockpred.evaluation.metrics import daily_rank_correlation, fold_metrics
 from stockpred.evaluation.walk_forward import FEATURES, score_folds, selected
 from stockpred.features.panel import settings
 from stockpred.features.table import model_table, validate
-from stockpred.models import gradient_boosting, logistic_l2, mlp, random_forest
-from stockpred.models.baselines import BASELINES, Model
+from stockpred.models import Model, gradient_boosting, logistic_l2, mlp, random_forest
+from stockpred.models.baselines import BASELINES
 from stockpred.models.ensemble import KEYS, MEMBERS, frozen_stack, mean_ensemble
-from stockpred.utils.paths import AUDIT_DIR, CONFIG_DIR, DATA_DIR, REPO_DIR
+from stockpred.utils.paths import ARTIFACT_DIR, AUDIT_DIR, CONFIG_DIR, DATA_DIR
+from stockpred.utils.provenance import code_version
+from stockpred.utils.report import MUTED, save_figure, save_table
 
 HEADLINE = "ensemble_mean"
 TIER_1_BASELINES = [
@@ -119,7 +121,7 @@ def gradient_boosting_trees(data: Vault) -> dict[str, int]:
     """D-052 for each fit: the last validation fold's best count scaled by the training rows. On
     the main fit it must give the count the tuner saved."""
     params = selected("gradient_boosting")
-    tuning = pd.read_csv(REPO_DIR / "artifacts" / "gradient_boosting" / "tuning_results.csv")
+    tuning = pd.read_csv(ARTIFACT_DIR / "gradient_boosting" / "tuning_results.csv")
     grid = gradient_boosting.GRID
     candidate = grid.index({key: params[key] for key in grid[0]})
     last = [name for name in data.folds if name.startswith("fold_")][-1]
@@ -378,7 +380,7 @@ def write(results: dict[str, Results]) -> None:
         frame = pd.concat([getattr(r, field).assign(evaluation=n) for n, r in results.items()])
         save_table(frame.set_index("evaluation"), f"holdout_{field}")
     save_figure(reliability_figure(results["final"].reliability), "holdout_reliability")
-    folder = REPO_DIR / "artifacts" / "holdout"
+    folder = ARTIFACT_DIR / "holdout"
     folder.mkdir(parents=True, exist_ok=True)
     predictions = [r.predictions.assign(evaluation=n) for n, r in results.items()]
     pd.concat(predictions).to_parquet(folder / "predictions.parquet", index=False)
@@ -386,6 +388,7 @@ def write(results: dict[str, Results]) -> None:
     origin = raw_origin(DATA_DIR, *(development.interim(*i).parent for i in INPUTS))
     audit = {
         "origin": origin | {"configs": configs},
+        "code": code_version(),
         "settings": {n: selected(n) for n in [*MEMBERS, "logistic_l2_plain", "ensemble_stacked"]},
         "bootstrap": {
             "block": bootstrap.BLOCK,

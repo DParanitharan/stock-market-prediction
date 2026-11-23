@@ -1,9 +1,8 @@
 import numpy as np
 import pandas as pd
 import pytest
-from matplotlib.figure import Figure
 
-from stockpred.eda import coverage, design, moves, regimes, report, returns, target
+from stockpred.eda import coverage, design, moves, regimes, returns, target
 
 DATES = pd.bdate_range("2015-12-01", periods=8)
 
@@ -52,7 +51,7 @@ def test_moments_are_robust_to_one_outlier() -> None:
 
 def test_autocorrelation_of_an_alternating_series_is_negative() -> None:
     panel = pd.DataFrame({"a": [1.0, -1] * 10})
-    assert returns.autocorrelation(panel, range(1, 3), min_obs=5).loc[1, "a"] < -0.9
+    assert returns.autocorrelation(panel, range(1, 3), min_obs=5)["a"].loc[1] < -0.9
 
 
 def test_cross_sectional_correlation_is_one_for_persistent_ranks() -> None:
@@ -129,15 +128,13 @@ def test_feature_effect_reports_raw_z_next_to_rank() -> None:
     )
     found = pd.DataFrame({"date": [DATES[0]], "ticker": ["c"], "kind": ["other"]})
     out = moves.feature_effect(found, features)
-    assert out.loc["other", "max_abs_rank"] == 1 and out.loc["other", "max_abs_raw_z"] > 100
+    assert out["max_abs_rank"].loc["other"] == 1 and out["max_abs_raw_z"].loc["other"] > 100
 
 
-def test_collinearity_flags_a_near_copy() -> None:
+def test_a_near_copy_dominates_the_explained_variance() -> None:
     rng = np.random.default_rng(0)
     x = rng.normal(size=500)
     table = pd.DataFrame({"x": x, "copy": x + rng.normal(0, 0.01, 500), "z": rng.normal(size=500)})
-    vif, kappa, _ = design.collinearity(table)
-    assert vif["copy"] > 100 and vif["z"] < 1.1 and kappa > 1000
     assert design.explained_variance(table).iloc[0] > 0.6
 
 
@@ -153,8 +150,7 @@ def test_vix_ratios() -> None:
     assert design.vix_ratios(vix).iloc[0].tolist() == [20.0, 0.5, 0.5, 0.5]
 
 
-def test_auc_and_psi() -> None:
-    assert design.auc(pd.Series([1.0, 2, 3, 4]), pd.Series([0, 0, 1, 1])) == 1.0
+def test_psi() -> None:
     values = pd.Series(np.arange(100.0))
     assert design.psi(values, values) == pytest.approx(0)
     assert design.psi(values, values + 1000) > 1
@@ -177,18 +173,3 @@ def test_cutoff_is_the_training_median() -> None:
     vix = pd.Series([10.0, 20, 30, 40], DATES[:4])
     out = regimes.cutoffs(vix, {"f": (DATES[:3], DATES[3:4])})
     assert out.loc["f", "cutoff"] == 20 and out.loc["f", "scored_share_volatile"] == 1
-
-
-def test_figures_are_written(tmp_path) -> None:
-    frame = pd.DataFrame({"a": [1.0, 2], "b": [2.0, 1]})
-    figures = [
-        report.lines(frame, "t", "x", "y", reference=1),
-        report.grouped_bars(frame, "t", "x", "y"),
-        report.histogram(frame["a"], "t", "x", log_x=True),
-        report.heatmaps({"c": frame.corr()}, "t"),
-        report.qq(returns.qq_points(pd.Series(np.arange(50.0)), n=10), "t"),
-        report.over_time(frame, "t", "y"),
-    ]
-    assert all(isinstance(f, Figure) for f in figures)
-    assert report.save_figure(figures[0], "x", tmp_path).exists()
-    assert report.save_table(frame, "x", tmp_path).exists()

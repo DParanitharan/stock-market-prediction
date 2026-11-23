@@ -68,7 +68,9 @@ GOOD = ("a", "2016-02-24", 10.0, 11.0, 9.0, 10.5, 100)
         (("a", "2016-02-25", 10.0, 11.0, 10.6, 10.5, 100), "low_above_open_or_close"),
     ],
 )
-def test_each_check_quarantines_a_bad_row(row: tuple, reason: str) -> None:
+def test_each_check_quarantines_a_bad_row(
+    row: tuple[str, str, float, float, float, float, int], reason: str
+) -> None:
     clean, quarantined = quarantine(_prices([GOOD, row]), SESSIONS)
 
     assert clean["date"].tolist() == [pd.Timestamp("2016-02-24")]

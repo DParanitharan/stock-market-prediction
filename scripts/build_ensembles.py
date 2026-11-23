@@ -1,3 +1,8 @@
+"""Average and stack the four tuned models' saved validation predictions.
+
+Usage: python scripts/build_ensembles.py
+"""
+
 from stockpred.evaluation.walk_forward import load, save
 from stockpred.models.ensemble import (
     MEMBERS,
@@ -6,7 +11,7 @@ from stockpred.models.ensemble import (
     member_scores,
     stacked_ensemble,
 )
-from stockpred.utils.paths import REPO_DIR
+from stockpred.utils.paths import ARTIFACT_DIR
 
 
 def main() -> None:
@@ -15,7 +20,7 @@ def main() -> None:
     save(mean_ensemble(scores), data, {"members": MEMBERS, "rule": "mean probability"})
 
     weights = fold_weights(scores, data)
-    output = REPO_DIR / "artifacts" / "ensemble_stacked"
+    output = ARTIFACT_DIR / "ensemble_stacked"
     output.mkdir(parents=True, exist_ok=True)
     weights.to_csv(output / "weights.csv", index=False)
     settings = {

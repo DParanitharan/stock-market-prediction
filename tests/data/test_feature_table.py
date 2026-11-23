@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from stockpred.features.checks import leakage_check
 from stockpred.features.table import validate
-from stockpred.pipeline.processed import leakage_check
 
 VAULT = pd.Timestamp("2016-01-04")
 CONFIG = {"excluded_signal_dates": ["2011-02-17"]}
@@ -36,7 +36,7 @@ def test_a_valid_table_passes() -> None:
     ],
 )
 def test_each_broken_contract_is_rejected(
-    column: str, row: int, value: object, problem: str
+    column: str, row: int, value: str | float | pd.Timestamp, problem: str
 ) -> None:
     table = good()
     table.loc[row, column] = value

@@ -1,0 +1,13 @@
+evaluation,portfolio,cost_bps,annual_return,change
+final,spy_held,0,0.19676,
+final,spy_window,0,0.150109,-0.046651
+final,universe,0,0.14216,-0.007949
+final,ensemble_mean,0,0.0753284,-0.0668316
+final,ensemble_mean,5,0.020827,-0.0545014
+final,ensemble_mean,10,-0.0309373,-0.0517643
+refit,spy_held,0,0.187759,
+refit,spy_window,0,0.154404,-0.033355
+refit,universe,0,0.0760106,-0.0783934
+refit,ensemble_mean,0,0.13855,0.0625394
+refit,ensemble_mean,5,0.0808439,-0.0577061
+refit,ensemble_mean,10,0.0260363,-0.0548076

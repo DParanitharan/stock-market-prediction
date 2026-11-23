@@ -5,15 +5,6 @@ import pandas as pd
 import statsmodels.api as sm
 
 
-def collinearity(table: pd.DataFrame) -> tuple[pd.Series, float, pd.Series]:
-    """VIFs, condition number and condition indices of the complete rows' correlation matrix."""
-    corr = table.dropna().corr().to_numpy()
-    vif = pd.Series(np.diag(np.linalg.inv(corr)), index=table.columns, name="vif")
-    eigen = np.linalg.eigvalsh(corr)
-    indices = pd.Series(eigen.max() / eigen, name="condition_index")
-    return vif, float(eigen.max() / eigen.min()), indices
-
-
 def explained_variance(table: pd.DataFrame) -> pd.Series:
     eigen = np.linalg.eigvalsh(table.dropna().corr().to_numpy())[::-1]
     return pd.Series(eigen / eigen.sum(), index=range(1, len(eigen) + 1), name="share")
@@ -41,15 +32,6 @@ def vix_ratios(vix: pd.DataFrame) -> pd.DataFrame:
             "vix3m_vix6m": vix["vix3m"] / vix["vix6m"],
         }
     ).set_index(vix["date"])
-
-
-def auc(score: pd.Series, label: pd.Series) -> float:
-    """Probability that a random 1 scores above a random 0 (ties count half)."""
-    pair = pd.DataFrame({"s": score, "y": label}).dropna()
-    ranks = pair["s"].rank()
-    ones = pair["y"] == 1
-    n1, n0 = ones.sum(), (~ones).sum()
-    return float((ranks[ones].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
 
 
 def psi(reference: pd.Series, current: pd.Series, bins: int = 10) -> float:

@@ -24,7 +24,7 @@ def test_wide_aligns_to_the_calendar_and_leaves_missing_sessions_empty() -> None
         {"ticker": pd.Categorical(["a", "a", "b"]), "date": DATES[[0, 2, 1]], "close": [1, 2, 3.0]}
     )
     table = wide(prices, DATES[:3], "close")
-    assert table.loc[DATES[1], "a"] != table.loc[DATES[1], "a"]  # NaN
+    assert np.isnan(table["a"].loc[DATES[1]])
     assert list(table.columns) == ["a", "b"] and table.loc[DATES[2], "a"] == 2
 
 
@@ -38,7 +38,7 @@ def test_to_long_keeps_only_masked_cells() -> None:
 def test_segment_falls_back_at_most_lookback_sessions() -> None:
     close = panel({"a": [1.0, np.nan, np.nan, 4.0]})
     assert segment(close, 1, 1, lookback=2).iloc[3, 0] == pytest.approx(np.log(4.0))
-    assert np.isnan(segment(close, 1, 1, lookback=1).iloc[3, 0])
+    assert np.isnan(segment(close, 1, 1, lookback=1)["a"].iloc[3])
     assert segment(close, 2, 3, lookback=5).iloc[3, 0] == pytest.approx(0.0)
 
 
@@ -49,15 +49,15 @@ def test_daily_returns_never_span_a_missing_session() -> None:
 
 def test_volatility_needs_enough_returns() -> None:
     close = panel({"a": [1.0, 2.0, 1.0, 2.0]})
-    assert np.isnan(volatility(close, 3, 3).iloc[2, 0])
-    assert volatility(close, 3, 3).iloc[3, 0] > 0
+    assert np.isnan(volatility(close, 3, 3)["a"].iloc[2])
+    assert volatility(close, 3, 3)["a"].iloc[3] > 0
 
 
 def test_rank_is_scaled_to_plus_minus_one_with_average_ties_among_members_only() -> None:
     values = panel({"a": [1.0], "b": [2.0], "c": [2.0], "d": [9.0]})
     mask = panel({"a": [True], "b": [True], "c": [True], "d": [False]})
     assert rank_by_date(values, mask).iloc[0].tolist()[:3] == [-1.0, 0.5, 0.5]
-    assert np.isnan(rank_by_date(values, mask).iloc[0, 3])
+    assert np.isnan(rank_by_date(values, mask)["d"].iloc[0])
 
 
 def test_dollar_volume_median_skips_missing_rows_but_needs_enough() -> None:

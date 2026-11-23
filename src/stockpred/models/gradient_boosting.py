@@ -11,7 +11,7 @@ from sklearn.metrics import log_loss
 
 from stockpred.evaluation.walk_forward import Inputs
 from stockpred.features.panel import settings
-from stockpred.models.baselines import Model
+from stockpred.models import Model
 
 TREE_COUNTS = range(10, 601, 10)
 # Early stopping stays off: its default holds out a random 10% of rows, which leaks across dates.

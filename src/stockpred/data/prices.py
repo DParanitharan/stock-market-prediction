@@ -48,7 +48,6 @@ def load_prices(kaggle_dir: Path) -> tuple[pd.DataFrame, list[str]]:
     prices = pd.concat(frames, ignore_index=True)
     if (prices.pop("OpenInt") != 0).any():
         raise ValueError("OpenInt is not 0 everywhere, so it can't be dropped unchecked")
-    # mathematically verifies that every single row is exactly zero
     prices.columns = prices.columns.str.lower()
     # Categorical codes keep 17M ticker labels small in memory.
     ticker = pd.Categorical.from_codes(
@@ -59,9 +58,6 @@ def load_prices(kaggle_dir: Path) -> tuple[pd.DataFrame, list[str]]:
     )
     prices = pd.concat([pd.DataFrame({"ticker": ticker, "asset_type": asset_type}), prices], axis=1)
     return prices.sort_values(["ticker", "date"], ignore_index=True), empty
-    # converts the ticker and asset type columns into "Categorical"
-    # memory-saving codes, attaches them to the main table,
-    # sorts the entire database by ticker and date, and returns it.
 
 
 def quarantine(
@@ -79,15 +75,12 @@ def quarantine(
             "high_below_open_or_close": prices["high"] < prices[["open", "close"]].max(axis=1),
             "low_above_open_or_close": prices["low"] > prices[["open", "close"]].min(axis=1),
         }
-        # create a grid of true/false tests for every single row in the database
     )
     bad = failed.any(axis=1)
     names = pd.Series(failed.columns + ",", index=failed.columns)
     reason = failed[bad].dot(names).str.rstrip(",")  # e.g. "a,b"
     quarantined = prices[bad].assign(reason=reason)
     return prices[~bad].reset_index(drop=True), quarantined.reset_index(drop=True)
-    # split the database into two pristine tables:
-    # the clean prices and the quarantined prices
 
 
 def missing_sessions(prices: pd.DataFrame, sessions: pd.DatetimeIndex) -> pd.Series:
@@ -110,7 +103,6 @@ def large_moves(prices: pd.DataFrame, sessions: pd.DatetimeIndex) -> pd.DataFram
     # Only the previous session counts, never a row from before a missing day.
     large = (position - previous["position"] == 1) & (move.abs() > LARGE_MOVE)
     return prices.loc[large, ["ticker", "date", "close"]].assign(move=move[large])
-    # critical for understanding the "outlier" behavior
 
 
 def _dates(values: pd.Series | pd.Index) -> list[str]:

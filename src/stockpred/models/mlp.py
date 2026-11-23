@@ -14,7 +14,7 @@ from sklearn.preprocessing import StandardScaler
 from stockpred.data.splits import Fold
 from stockpred.evaluation.walk_forward import Inputs
 from stockpred.features.panel import settings
-from stockpred.models.baselines import Model
+from stockpred.models import Model
 
 SEEDS = range(5)
 EPOCHS = 40
