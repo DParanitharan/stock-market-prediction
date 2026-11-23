@@ -2,7 +2,7 @@
 
 CS3244 Machine Learning (NUS, AY2026/27 Sem 1) group project, PG-06.
 
-**Question:** given information available at the close of a trading day, can we predict which US stocks will beat the market (SPY) over the next five trading days, from Monday's open to Friday's close? And does that prediction survive honest, leakage-safe evaluation?
+**Question:** given information available at the close of a trading day, can we predict which US stocks will beat the market (SPY) over the next five trading days, from the next day's open to the fifth day's close? And does that prediction survive honest, leakage-safe evaluation?
 
 ## Problem statement
 
@@ -16,7 +16,7 @@ For the 1,000 most-traded US stocks on each date (ranked by median dollar volume
 ### Why this framing
 
 - Predicting the price itself: a "tomorrow = today" model already scores R² ≈ 0.99, trees can't predict outside the prices they were trained on, and errors on a $5 and a $500 stock aren't comparable. The adjusted prices also never actually traded.
-- Predicting the return as a number: the signal is tiny next to the noise, and outliers dominate the error. We keep it as a secondary metric (rank correlation between p and the realised excess return).
+- Predicting the return as a number: the signal is tiny next to the noise, and outliers dominate the error. The realised excess return is used only to evaluate: the primary metric is the daily rank correlation between p and it.
 - Predicting plain up or down: that is mostly a forecast of the whole market. Subtracting SPY isolates what is specific to each stock.
 - Fixed 10%-wide return bins: almost all weekly returns land in the two middle bins.
 - Reinforcement learning: the course doesn't allow it as the core method.
@@ -54,6 +54,18 @@ ROC-AUC, log loss (as the gain over the intercept-only model, with a reliability
 - **No random shuffling** anywhere.
 - **The final test period (from 2016-01-04) stayed unseen until the final evaluation.** Before it, no analysis, EDA, plot or report used its returns or prices, and preprocessing only checked its rows for errors. Since then it is read only to explain the results (`scripts/diagnose_holdout.py`), and nothing found there changes a model, setting or rule.
 
+## Results
+
+The final evaluation ran with the frozen models and the rules above (commit `1bb0456`). Its results are the `holdout_*` tables in `reports/tables/`, with the audit `reports/audits/holdout.json`. The `diagnosis_*` tables and figures, made afterwards to explain them (commit `c9e817d`), change no result or rule.
+
+- **Tier 1 was not met.** Over 465 test dates from 2016-01-04 to 2017-11-03, the headline model's daily rank correlation was 0.004 (95% interval -0.032 to 0.039). Its leads over momentum (+0.009), reversal (+0.001), the moving average (+0.014) and plain logistic regression (+0.001) all have intervals that include zero, and so does its own interval, which decides the two constant baselines. By year it was -0.027 in 2016 and +0.041 in 2017, against 0.023, 0.032 and 0.070 in the validation years 2013-2015.
+- **Every trained model and both ensembles** had a ROC-AUC between 0.506 and 0.508 and a worse log loss than the intercept-only model. Applied to every model, the same rule found none that beat any baseline.
+- **The 2017 retrain** reached a daily rank correlation of 0.042 (-0.007 to 0.088) and beat only the moving average.
+- **Tier 2.** Before costs the strategy returned 7.5% a year, against 14.2% for the equal-weight universe and 19.7% for holding SPY, so it trailed SPY even before costs. After 5 basis points per trade it returned 2.1% (Sharpe ratio 0.25). Its alpha after the factors was -8.5% a year (t = -1.7). Against the universe held over the same windows, where the night before entry cancels, it was -2.7% (t = -0.7). In the 2017 retrain it returned 8.1% after costs, against 18.8% for SPY.
+- **Why.** The headline model ranked stocks mostly by past-year momentum and low volatility: its per-date rank correlation with those inputs was +0.66 and -0.76 in the test. Both signals reversed in 2016, when the momentum factor lost 21% over the held weeks, which accounts for most of that year's loss. The ranking signal returned in 2017. The probabilities were also one to three points too low at every VIX level, because more stocks beat SPY in 2016-2017 than in training at the same VIX. Even if the headline model had kept its validation lead, each Tier 1 comparison had only an 11-63% chance of passing.
+- **Feature weights.** The logistic regression's standardised coefficients for each fold are in `reports/tables/logistic_l2_coefficients.csv`.
+- **Not tested:** other horizons, a rolling training window, ETFs and data after 2017, all dropped before the test. Ken French's daily risk-free rate is rounded to zero in 2013-2017, so the Sharpe ratios use zero.
+
 ## Out of scope and limitations
 
 - No live trading, no intraday data, and no news or fundamentals.
@@ -63,7 +75,7 @@ ROC-AUC, log loss (as the gain over the intercept-only model, with a reliability
 
 ## Repository layout
 
-```
+```text
 configs/        Run settings (YAML), added together with the code that reads them
 data/           Git-ignored. raw/ (read-only downloads), external/, interim/, processed/
 docs/           References for the report (see docs/README.md)
@@ -72,7 +84,7 @@ reports/        Generated outputs: audits/, figures/, tables/
 scripts/        Thin command-line entry points calling src/
 src/stockpred/  The library: data, features, labels, models, evaluation, pipeline, utils
 tests/          unit/ and data/ (contracts)
-artifacts/      Git-ignored trained models and experiment-tracking files
+artifacts/      Git-ignored saved predictions, tuning results and ensemble weights
 ```
 
 ## Setup
@@ -93,5 +105,6 @@ python scripts/tune.py gradient_boosting  # tune gradient boosting on folds 1-3 
 python scripts/tune.py mlp            # tune the MLP on folds 1-3 (about 75 minutes)
 python scripts/build_ensembles.py     # average and stack the four tuned models (seconds)
 python scripts/evaluate_holdout.py    # the one-time final test on 2016-2017 (about 8 minutes)
+python scripts/diagnose_holdout.py    # explain the final test afterwards (under a minute)
 pytest                                # run the tests
 ```
