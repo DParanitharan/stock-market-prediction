@@ -1,3 +1,8 @@
+"""Score the five fixed baselines on development folds 1-3.
+
+Usage: python scripts/score_baselines.py
+"""
+
 from stockpred.evaluation.walk_forward import load, save
 from stockpred.models.baselines import BASELINES
 

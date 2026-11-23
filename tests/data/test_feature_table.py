@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from stockpred.features.checks import leakage_check
 from stockpred.features.table import validate
-from stockpred.pipeline.processed import leakage_check
 
 VAULT = pd.Timestamp("2016-01-04")
 CONFIG = {"excluded_signal_dates": ["2011-02-17"]}

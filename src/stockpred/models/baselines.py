@@ -1,15 +1,8 @@
-from collections.abc import Callable
-from typing import NamedTuple
-
 import numpy as np
 import pandas as pd
 from numpy.typing import NDArray
 
-
-class Model(NamedTuple):
-    name: str
-    fit_predict: Callable[[pd.DataFrame, pd.DataFrame], NDArray[np.float64]]
-    probabilistic: bool
+from stockpred.models import Model
 
 
 def majority(train: pd.DataFrame, scored: pd.DataFrame) -> NDArray[np.float64]:

@@ -9,8 +9,8 @@ from stockpred.data import development
 from stockpred.data.snapshot import Interim, raw_origin, write_interim
 from stockpred.data.splits import Fold, make_folds, read_development, vault_start
 from stockpred.evaluation.metrics import fold_metrics, summary
-from stockpred.models.baselines import Model
-from stockpred.utils.paths import AUDIT_DIR, DATA_DIR, REPO_DIR
+from stockpred.models import Model
+from stockpred.utils.paths import ARTIFACT_DIR, AUDIT_DIR, DATA_DIR
 
 FEATURES = DATA_DIR / "processed" / "features" / "dev"
 
@@ -106,7 +106,7 @@ def save(model: Model, data: Inputs, settings: dict[str, Any]) -> pd.DataFrame:
         "summary": json.loads(summary(per_fold).to_json(orient="index")),
     }
     write_interim(
-        REPO_DIR / "artifacts" / "predictions" / model.name,
+        ARTIFACT_DIR / "predictions" / model.name,
         Interim({"predictions": predictions}, raw_origin(DATA_DIR, FEATURES), audit),
         AUDIT_DIR / f"validation_{model.name}.json",
         data.vault,

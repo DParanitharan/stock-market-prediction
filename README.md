@@ -86,10 +86,11 @@ python scripts/download_data.py       # all sources; or name some: kaggle cboe f
 python scripts/build_interim.py       # typed, validated Parquet tables in data/interim/
 python scripts/build_features.py      # the model table in data/processed/, development years only
 python scripts/score_baselines.py     # score 5 baselines on development folds 1-3
-python scripts/tune_random_forest.py  # tune the random forest on folds 1-3 (15-50 minutes)
-python scripts/train_logistic_l2.py   # tune logistic regression with VIX interactions; _baseline.py without
-python scripts/tune_gradient_boosting.py  # tune gradient boosting on folds 1-3 (about 7 minutes)
-python scripts/tune_mlp.py            # tune the MLP on folds 1-3 (about 75 minutes)
+python scripts/tune.py random_forest  # tune the random forest on folds 1-3 (15-50 minutes)
+python scripts/tune.py logistic_l2    # tune logistic regression with VIX interactions
+python scripts/tune.py logistic_l2_plain  # the same without them (baseline 6)
+python scripts/tune.py gradient_boosting  # tune gradient boosting on folds 1-3 (about 7 minutes)
+python scripts/tune.py mlp            # tune the MLP on folds 1-3 (about 75 minutes)
 python scripts/build_ensembles.py     # average and stack the four tuned models (seconds)
 python scripts/evaluate_holdout.py    # the one-time final test on 2016-2017 (about 8 minutes)
 pytest                                # run the tests

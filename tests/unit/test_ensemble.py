@@ -10,8 +10,7 @@ from scipy.special import expit
 from stockpred.data.splits import Fold
 from stockpred.evaluation.metrics import fold_metrics
 from stockpred.evaluation.walk_forward import Inputs, score_folds
-from stockpred.models import ensemble
-from stockpred.models.baselines import Model
+from stockpred.models import Model, ensemble
 
 VAULT = pd.Timestamp("2016-01-04")
 
@@ -62,7 +61,7 @@ def write_member(root: Path, predictions: pd.DataFrame, name: str, data: Inputs)
 def test_member_scores_refuse_stale_or_mismatched_predictions(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setattr(ensemble, "REPO_DIR", tmp_path)
+    monkeypatch.setattr(ensemble, "ARTIFACT_DIR", tmp_path / "artifacts")
     monkeypatch.setattr(ensemble, "AUDIT_DIR", tmp_path / "audits")
     table, folds = sample()
     data = Inputs(table, folds, VAULT)

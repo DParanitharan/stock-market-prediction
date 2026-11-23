@@ -9,22 +9,13 @@ import yaml
 
 from stockpred.data import development, splits
 from stockpred.data.snapshot import Interim, raw_origin, write_interim
-from stockpred.eda.design import auc, collinearity
+from stockpred.features.checks import collinearity, leakage_check
 from stockpred.features.panel import settings
 from stockpred.features.table import BASELINE_INPUTS, model_table, validate
 from stockpred.utils.paths import AUDIT_DIR, CONFIG_DIR, DATA_DIR
 
 INPUTS = [("nyse_calendar", "sessions"), ("kaggle", "prices"), ("cboe", "vix")]
 CONFIGS = ["data.yaml", "splits.yaml", "features.yaml"]
-
-
-def leakage_check(training: pd.DataFrame, columns: list[str], bounds: list[float]) -> pd.Series:
-    """Single-input AUC on training rows; raise if any falls outside `bounds`."""
-    scores = pd.Series({c: auc(training[c], training["label"]) for c in columns})
-    outside = scores[(scores < bounds[0]) | (scores > bounds[1])]
-    if len(outside):
-        raise ValueError(f"Possible leak, AUC outside {bounds}: {outside.round(3).to_dict()}")
-    return scores
 
 
 def checks(training: pd.DataFrame, config: dict[str, Any]) -> dict[str, Any]:

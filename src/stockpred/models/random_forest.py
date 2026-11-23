@@ -9,7 +9,7 @@ from numpy.typing import NDArray
 from sklearn.ensemble import RandomForestClassifier
 
 from stockpred.features.panel import settings
-from stockpred.models.baselines import Model
+from stockpred.models import Model
 
 FIXED = {"n_estimators": 300, "max_samples": 0.2, "max_features": "sqrt", "random_state": 42}
 GRID = [

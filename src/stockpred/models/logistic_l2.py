@@ -9,10 +9,8 @@ import statsmodels.formula.api as smf
 from numpy.typing import NDArray
 
 from stockpred.data.splits import Fold
-from stockpred.evaluation.walk_forward import load, save, tune
 from stockpred.features.panel import settings
-from stockpred.models.baselines import Model
-from stockpred.utils.paths import REPO_DIR
+from stockpred.models import Model
 
 ALPHAS = (0.0001, 0.001, 0.01, 0.03, 0.05, 0.1, 0.2, 0.3, 1.0)
 
@@ -124,18 +122,3 @@ def coefficients(params: dict[str, Any], table: pd.DataFrame, folds: list[Fold])
             )
         )
     return pd.concat(rows, ignore_index=True)
-
-
-def run(interactions: bool) -> None:
-    """Tune alpha on folds 1-3, then save the predictions, audit, tuning table and coefficients."""
-    data = load()
-    best, scores = tune(model, grid(interactions), data)
-    chosen = model(best)
-    output = REPO_DIR / "artifacts" / chosen.name
-    output.mkdir(parents=True, exist_ok=True)
-    scores.join(pd.DataFrame(grid(interactions)), on="candidate").to_csv(
-        output / "tuning_results.csv", index=False
-    )
-    coefficients(best, data.table, data.folds).to_csv(output / "coefficients.csv", index=False)
-    save(chosen, data, best)
-    print(f"{chosen.name} selected: {best}")

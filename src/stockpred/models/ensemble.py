@@ -9,8 +9,8 @@ from sklearn.linear_model import LinearRegression
 
 from stockpred.evaluation.metrics import fold_metrics
 from stockpred.evaluation.walk_forward import Inputs
-from stockpred.models.baselines import Model
-from stockpred.utils.paths import AUDIT_DIR, REPO_DIR
+from stockpred.models import Model
+from stockpred.utils.paths import ARTIFACT_DIR, AUDIT_DIR
 
 MEMBERS = ["logistic_l2", "random_forest", "gradient_boosting", "mlp"]
 KEYS = ["date", "ticker"]
@@ -20,7 +20,7 @@ Array = NDArray[np.float64]
 
 def stored(name: str, data: Inputs) -> pd.DataFrame:
     """A member's saved validation predictions, refused if they no longer reproduce its audit."""
-    folder = REPO_DIR / "artifacts" / "predictions" / name
+    folder = ARTIFACT_DIR / "predictions" / name
     predictions = pd.read_parquet(folder / "predictions.parquet")
     audit = json.loads((AUDIT_DIR / f"validation_{name}.json").read_text())
     expected = [fold["log_loss"] for fold in audit["per_fold"]]
