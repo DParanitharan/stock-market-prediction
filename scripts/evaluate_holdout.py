@@ -1,4 +1,7 @@
-"""The final evaluation on the test period, run once; the rules are in the README."""
+"""Run the one-time final evaluation on the test period, with the rules in the README.
+
+Usage: python scripts/evaluate_holdout.py
+"""
 
 from stockpred.evaluation.holdout import HEADLINE, run
 

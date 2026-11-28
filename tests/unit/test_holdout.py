@@ -41,7 +41,7 @@ def slices(behind: float = 0.01) -> pd.DataFrame:
     return table
 
 
-def test_verdict_needs_each_interval_above_zero_and_a_lead_in_every_slice() -> None:
+def test_verdict_rule() -> None:
     leads = dict.fromkeys(RULES, 0.02)
 
     passed = holdout.verdict(intervals(leads, 0.04), slices()).set_index("baseline")
@@ -124,7 +124,7 @@ def refit() -> holdout.Scoring:
     return holdout.Scoring(data, fold, 0.5, 16.0, DAYS)
 
 
-def test_a_slice_without_rows_is_kept_empty_and_left_out_of_the_verdict() -> None:
+def test_empty_slice_left_out() -> None:
     s = refit()
     table = s.data.table
     prediction = table[table["date"].isin(DAYS)][["date", "ticker"]].reset_index(drop=True)

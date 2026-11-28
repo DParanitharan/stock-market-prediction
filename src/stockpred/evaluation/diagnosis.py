@@ -35,13 +35,13 @@ Array = NDArray[np.float64]
 
 
 def rank_correlations(frame: pd.DataFrame, score: str, outcome: str) -> pd.Series:
-    """Per date, the Spearman correlation of two columns, defined as the daily rank correlation is:
-    NaN on a date where either is constant."""
+    """Per date, the Spearman correlation of two columns, defined like the daily rank correlation
+    (NaN on a date where either column is constant)."""
     return daily_rank_correlation(frame[["date"]].assign(score=frame[score], excess=frame[outcome]))
 
 
 def scores() -> pd.DataFrame:
-    """Each ranking model's saved score by fold, date and ticker: validation, then the test."""
+    """Each ranking model's saved score by fold, date and ticker, for validation and the test."""
     columns = ["fold", "date", "ticker", "score"]
     validation = [
         pd.read_parquet(
@@ -124,8 +124,8 @@ def by_year(daily: pd.DataFrame) -> pd.DataFrame:
 
 
 def exposures(joined: pd.DataFrame, inputs: list[str]) -> pd.DataFrame:
-    """What the headline leans on: the mean per-date Spearman correlation of its score with each
-    other model's score and each stock input, in validation and in the main test."""
+    """Mean per-date Spearman correlation of the headline's score with every other model's score
+    and each stock input, in validation and in the main test."""
     periods = {
         "validation": joined[joined["fold"].str.startswith("fold_")],
         "test": joined[joined["fold"] == "final"],
@@ -145,8 +145,8 @@ def inputs_by_year(table: pd.DataFrame, inputs: list[str]) -> pd.DataFrame:
 
 
 def vix_bands(train: pd.DataFrame, test: pd.DataFrame, calm: float) -> pd.DataFrame:
-    """By VIX band, each day counted once: the share of stocks beating SPY in training, then in the
-    test beside each model's mean probability."""
+    """The share of stocks beating SPY in each VIX band, in training and in the test, beside each
+    model's mean probability in the test. Each day counts once."""
     # Finer below the calm cut, where most test days fell.
     edges = [0, 11, 12.5, 14, calm, 20, np.inf]
     parts = []
@@ -236,7 +236,7 @@ def breakdown(summaries: pd.DataFrame) -> pd.DataFrame:
 
 def power(intervals: pd.DataFrame, daily: pd.DataFrame) -> pd.DataFrame:
     """For each Tier 1 comparison in the main test, the chance that its interval clears zero if the
-    headline kept its validation lead: a normal approximation from the interval's width that
+    headline kept its validation lead. It is a normal approximation from the interval's width and
     ignores the slice condition. A constant baseline counts as zero."""
     validation = daily[daily.index.get_level_values("fold").str.startswith("fold_")].mean()
     lead = validation[HEADLINE] - validation.reindex(TIER_1_BASELINES).fillna(0)
@@ -289,8 +289,8 @@ def verdicts(daily: pd.DataFrame, slices: pd.DataFrame) -> pd.DataFrame:
 
 def ranking_tables(daily: pd.DataFrame, saved: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
     """The daily rank correlation by year and month, the power of the Tier 1 test, and every model's
-    verdict, whose headline rows must repeat the official ones. Exploration only: the headline's
-    verdict is the pre-registered result."""
+    verdict, whose headline rows must repeat the official ones. Only the headline's verdict is the
+    pre-registered result. The others are exploration."""
     slices = saved["slices"]
     frames = [
         verdicts(daily.loc[[name]].droplevel("fold"), slices[slices["evaluation"] == name]).assign(

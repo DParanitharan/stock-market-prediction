@@ -1,4 +1,4 @@
-"""The five fixed-rule baselines. None is tuned: each scores from the training base rate or from
+"""The five fixed-rule baselines. None is tuned. Each scores from the training base rate or from
 one input column."""
 
 import numpy as np

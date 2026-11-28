@@ -40,7 +40,7 @@ def test_top_weights_share_the_last_places_when_tied() -> None:
     assert (strategy.top_weights(pd.Series(np.arange(20.0))).nlargest(2) == 0.5).all()
 
 
-def test_a_stock_without_a_last_trade_is_valued_at_its_last_close() -> None:
+def test_untraded_last_day_uses_last_close() -> None:
     days = between(CALENDAR, "2016-01-11", "2016-01-15")
     open_ = pd.DataFrame({"a": 10.0, "b": 20.0}, index=days)
     close = pd.DataFrame(
@@ -93,7 +93,7 @@ def test_every_benchmark_needs_a_return_each_week() -> None:
         strategy.benchmarks(rows, table, returns.assign(b=np.nan), returns.isna(), close)
 
 
-def test_costs_fall_on_each_buy_and_sell_and_break_even_meets_spy() -> None:
+def test_costs_and_break_even() -> None:
     rng = np.random.default_rng(1)
     gross, spy = pd.Series(rng.normal(0.004, 0.02, 60)), pd.Series(rng.normal(0.001, 0.015, 60))
     rf, factors = pd.Series(np.zeros(60)), pd.DataFrame(rng.normal(size=(60, 2)))

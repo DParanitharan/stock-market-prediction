@@ -1,4 +1,7 @@
-"""Download the raw data sources. Usage: python scripts/download_data.py [SOURCE ...] [--force]"""
+"""Download the raw data sources.
+
+Usage: python scripts/download_data.py [SOURCE ...] [--force]
+"""
 
 import argparse
 import logging

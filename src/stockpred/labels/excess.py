@@ -1,4 +1,4 @@
-"""Labels: does a stock's log return, open of t+1 to close of t+h, beat the benchmark's?"""
+"""Whether a stock's log return from the open of t+1 to the close of t+h beats the benchmark's."""
 
 import numpy as np
 import pandas as pd
@@ -7,9 +7,9 @@ from stockpred.data.trading_calendar import nth_session_after
 
 
 def window_returns(open_: pd.DataFrame, close: pd.DataFrame, horizon: int) -> pd.DataFrame:
-    """Per signal session t (the panel's rows): the log return from the next session's open to the
-    close `horizon` sessions on. NaN when either endpoint has no row; a trade can't enter at an
-    open that never happened, so labels never fall back."""
+    """For each signal session t (the panel's rows), the log return from the next session's open
+    to the close `horizon` sessions on. It is NaN when either endpoint has no row. A trade can't
+    enter at an open that never happened, so labels never fall back."""
     sessions = pd.DatetimeIndex(close.index)
     entry = open_.reindex(index=nth_session_after(sessions, sessions, 1), columns=close.columns)
     exit_ = close.reindex(nth_session_after(sessions, sessions, horizon))

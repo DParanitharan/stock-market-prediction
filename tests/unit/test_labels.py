@@ -7,7 +7,7 @@ from stockpred.labels.excess import excess_returns, labels, window_returns
 DATES = pd.bdate_range("2020-01-01", periods=6)
 
 
-def test_excess_return_runs_from_next_open_to_horizon_close_minus_the_benchmark() -> None:
+def test_excess_return_window() -> None:
     open_ = pd.DataFrame({"x": [1.0, 2, 2, 2, 2, 2], "spy": [1.0, 4, 4, 4, 4, 4]}, DATES)
     close = pd.DataFrame({"x": [1.0, 2, 6, 6, 6, 6], "spy": [1.0, 4, 8, 8, 8, 8]}, DATES)
     excess = excess_returns(open_, close, horizon=2, benchmark="spy")

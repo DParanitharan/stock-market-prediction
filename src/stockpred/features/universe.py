@@ -1,4 +1,4 @@
-"""Point-in-time universe: each session, the most-traded stocks with enough history."""
+"""Picks each session's most-traded stocks with enough history, using only past data."""
 
 from typing import Any
 

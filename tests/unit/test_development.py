@@ -12,7 +12,7 @@ def test_vault_dates_in_an_input_are_rejected() -> None:
         check_before_vault(pd.Timestamp("2016-01-04"), pd.Index([pd.Timestamp("2016-01-04")]))
 
 
-def test_panels_keep_stocks_and_the_benchmark_from_the_panel_start() -> None:
+def test_panels_keep_stocks_and_benchmark() -> None:
     prices = pd.DataFrame(
         {
             "ticker": pd.Categorical(["a", "a", "etf", "spy"]),

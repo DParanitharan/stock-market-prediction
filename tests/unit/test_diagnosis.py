@@ -49,7 +49,7 @@ def test_daily_rank_correlations_are_kept_apart_by_fold() -> None:
     assert daily["momentum"].to_numpy() == pytest.approx(-np.ones(5))
 
 
-def test_by_year_gives_each_years_mean_with_its_bootstrap_interval() -> None:
+def test_by_year_intervals() -> None:
     index = pd.MultiIndex.from_product([["final"], DATES], names=["fold", "date"])
     noisy = np.random.default_rng(1).normal(0.02, 0.1, len(DATES))
     daily = pd.DataFrame({"steady": 0.05, "noisy": noisy, "empty": np.nan}, index=index)
@@ -79,7 +79,7 @@ def test_exposures_and_input_records_compare_the_right_columns() -> None:
     assert yearly.loc[2016, "x_rank"] == pytest.approx(1)
 
 
-def test_log_loss_split_separates_level_timing_and_spread_within_a_day() -> None:
+def test_log_loss_split_parts() -> None:
     days = np.repeat(pd.bdate_range("2016-01-04", periods=2), 4)
     labels = [1, 1, 1, 0, 0, 0, 0, 1]  # three of four beat SPY, then one of four
 

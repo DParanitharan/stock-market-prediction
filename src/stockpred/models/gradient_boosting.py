@@ -1,4 +1,5 @@
-"""Histogram gradient boosting: the grid, a stage-by-stage search and a model for one setting."""
+"""Histogram gradient boosting. The grid is searched stage by stage, and `model` builds one
+setting."""
 
 from itertools import product
 from typing import Any
@@ -14,7 +15,7 @@ from stockpred.features.panel import settings
 from stockpred.models import Model
 
 TREE_COUNTS = range(10, 601, 10)
-# Early stopping stays off: its default holds out a random 10% of rows, which leaks across dates.
+# Early stopping is off because its default random 10% hold-out leaks across dates.
 GRID = [
     {
         "learning_rate": rate,

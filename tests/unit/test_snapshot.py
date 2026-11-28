@@ -28,7 +28,7 @@ def _write_two_files(folder: Path) -> dict[str, Any]:
     return {"source": "test"}
 
 
-def test_snapshot_has_manifest_with_checksums_and_no_partial_left(tmp_path: Path) -> None:
+def test_snapshot_manifest(tmp_path: Path) -> None:
     target = write_snapshot(tmp_path / "snap", _write_two_files, force=False)
 
     manifest = json.loads((target / MANIFEST_NAME).read_text())
@@ -83,9 +83,7 @@ def test_interim_rerun_overwrites_with_identical_output(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("column", ["date", "session"])
-def test_csv_copy_never_shows_vault_rows_but_the_parquet_keeps_them(
-    tmp_path: Path, column: str
-) -> None:
+def test_csv_hides_vault_rows(tmp_path: Path, column: str) -> None:
     table = pd.DataFrame({column: pd.to_datetime(["2015-12-31", "2016-01-04"]), "value": [1, 2]})
     target = write_interim(
         tmp_path / "interim", Interim({"t": table}, {}, {}), tmp_path / "t.json", VAULT
@@ -95,9 +93,7 @@ def test_csv_copy_never_shows_vault_rows_but_the_parquet_keeps_them(
     assert len(pd.read_parquet(target / "t.parquet")) == 2
 
 
-def test_dated_source_falls_back_to_the_newest_complete_download(
-    tmp_path: Path, caplog: pytest.LogCaptureFixture
-) -> None:
+def test_dated_source_fallback(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
     pinned = yaml.safe_load((CONFIG_DIR / "data.yaml").read_text())
     for name in ("2099-01-01", "2099-02-01"):
         write_snapshot(tmp_path / "raw" / "cboe" / name, _write_two_files, force=False)

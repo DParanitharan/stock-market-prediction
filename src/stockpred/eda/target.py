@@ -18,7 +18,7 @@ def base_rate_by_year(label: pd.DataFrame, mask: pd.DataFrame) -> pd.Series:
 
 
 def null_log_loss(rate: float) -> float:
-    """Log loss of always predicting the base rate: the binary entropy, in nats."""
+    """Log loss of always predicting the base rate, which is the binary entropy in nats."""
     return float(-(rate * np.log(rate) + (1 - rate) * np.log(1 - rate)))
 
 

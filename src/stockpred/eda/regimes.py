@@ -6,8 +6,8 @@ import pandas as pd
 def cutoffs(
     vix: pd.Series, blocks: dict[str, tuple[pd.DatetimeIndex, pd.DatetimeIndex | None]]
 ) -> pd.DataFrame:
-    """Per block: the median VIX over its training signal dates, the training range, and for
-    development blocks the scored dates' range and share above the cut-off."""
+    """Each block's median VIX over its training signal dates and its training range, plus the
+    scored dates' range and share above the cut-off for development blocks."""
     rows = {}
     for name, (train, scored) in blocks.items():
         level = vix.reindex(train)

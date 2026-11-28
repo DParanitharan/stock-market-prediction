@@ -14,8 +14,8 @@ from matplotlib.figure import Figure
 
 from stockpred.utils.paths import FIGURE_DIR, TABLE_DIR
 
-# Colour-blind-checked categorical order; slots 3-4 sit below 3:1 contrast, so every chart has a
-# legend and its numbers are also saved as a table.
+# Colour-blind-safe order. The last two colours are low contrast, so every chart has a legend and
+# a saved table of its numbers.
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"]
 INK, MUTED, SURFACE, GRID = "#0b0b0b", "#52514e", "#fcfcfb", "#e6e5e1"
 DIVERGING = LinearSegmentedColormap.from_list("diverging", [SERIES[0], "#f0efec", SERIES[1]])
