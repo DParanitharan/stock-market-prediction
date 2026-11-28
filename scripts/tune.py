@@ -1,4 +1,7 @@
-"""Tune one model on development folds 1-3. Usage: python scripts/tune.py MODEL"""
+"""Tune one model on development folds 1-3.
+
+Usage: python scripts/tune.py MODEL
+"""
 
 import argparse
 

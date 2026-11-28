@@ -1,5 +1,6 @@
-"""Paired moving-block bootstrap over test dates, as the README fixes it: blocks of 20 consecutive
-sessions, the same resamples for every model, 2,000 resamples, seed 42, percentile intervals."""
+"""Paired moving-block bootstrap over test dates, with the settings fixed in the README: blocks of
+20 consecutive sessions, the same resamples for every model, 2,000 resamples, seed 42 and
+percentile intervals."""
 
 from typing import NamedTuple
 

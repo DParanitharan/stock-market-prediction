@@ -42,7 +42,7 @@ def outputs(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     return tmp_path
 
 
-def test_run_saves_the_choice_its_tuning_table_and_the_coefficients(outputs: Path) -> None:
+def test_run_saves_choice_and_tables(outputs: Path) -> None:
     best = tuning.run("logistic_l2_plain", sample())
 
     assert best == walk_forward.selected("logistic_l2_plain")

@@ -67,8 +67,8 @@ def rows_touched(moves: pd.DataFrame, mask: pd.DataFrame, window: int) -> float:
 
 
 def feature_effect(moves: pd.DataFrame, features: pd.DataFrame) -> pd.DataFrame:
-    """For moves on member rows: the raw one-day return as a cross-sectional robust z-score next
-    to its rank, by kind."""
+    """The raw one-day return of each move on a member row, as a cross-sectional robust z-score
+    next to its rank, by kind."""
     daily = features.groupby("date")["ret_1_1"]
     centre = daily.transform("median")
     spread = 1.4826 * (features["ret_1_1"] - centre).abs().groupby(features["date"]).transform(

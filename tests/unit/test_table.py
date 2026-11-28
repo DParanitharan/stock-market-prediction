@@ -63,12 +63,12 @@ def test_baseline_inputs_are_relative_to_the_benchmark() -> None:
     )
 
 
-def test_vix_features_are_the_level_and_the_3_month_ratio_by_date() -> None:
+def test_vix_features() -> None:
     vix = pd.DataFrame({"date": DATES[:2], "vix": [10.0, 30.0], "vix3m": [20.0, 20.0]})
     assert vix_features(vix).loc[DATES[1]].to_numpy().tolist() == [30.0, 1.5]
 
 
-def test_table_keeps_complete_rows_outside_excluded_dates_and_counts_the_rest() -> None:
+def test_table_drops_and_counts() -> None:
     table, dropped = build(market())
     assert table["date"].min() == DATES[START] and DATES[START + 8] not in set(table["date"])
     assert table[[*CONFIG["model_features"], "label"]].notna().all().all()

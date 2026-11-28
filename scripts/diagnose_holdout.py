@@ -1,4 +1,7 @@
-"""Explain the final test after it ran: diagnosis tables and figures in reports/."""
+"""Write the diagnosis tables and figures that explain the final test to reports/.
+
+Usage: python scripts/diagnose_holdout.py
+"""
 
 from stockpred.evaluation.diagnosis import run
 

@@ -1,4 +1,4 @@
-"""Tier 2 as the README fixes it: the weekly top-10% strategy, its benchmarks and its summary."""
+"""The weekly top-10% strategy of Tier 2, its benchmarks and its summary, by the README's rules."""
 
 from typing import Any
 
@@ -26,8 +26,8 @@ def top_weights(score: pd.Series) -> pd.Series:
 
 
 def weeks(calendar: pd.DatetimeIndex, signals: pd.DatetimeIndex, end: pd.Timestamp) -> pd.DataFrame:
-    """One row per traded calendar week: decide at the close of the previous week's last session,
-    buy at the week's first open, sell at its last close. Trades never overlap."""
+    """One row per traded calendar week. The signal is the previous week's last close, the trade
+    buys at the week's first open and sells at its last close, so trades never overlap."""
     period = calendar[calendar >= signals[0]]
     week = pd.Series(period, index=period).groupby(period.to_period("W-FRI"))
     table = pd.DataFrame({"entry": week.min(), "exit": week.max(), "sessions": week.size()})

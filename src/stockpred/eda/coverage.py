@@ -35,8 +35,8 @@ def half_days_per_year(sessions: pd.DataFrame) -> pd.Series:
 
 
 def open_checks(close: pd.DataFrame, open_: pd.DataFrame, mask: pd.DataFrame) -> pd.DataFrame:
-    """Per year, over masked rows with a previous-session close: how often the open equals that
-    close, and the size of the overnight gap |log(open / previous close)|."""
+    """How often the open equals the previous session's close, and the size of the overnight gap
+    |log(open / previous close)|, per year over the masked rows that have that close."""
     previous = close.shift(1)
     both = mask & open_.notna() & previous.notna()
     equal = (open_ == previous).where(both).stack().dropna()

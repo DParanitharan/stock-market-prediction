@@ -5,7 +5,7 @@ import pytest
 from stockpred.models import random_forest
 
 
-def test_model_uses_configured_features_and_returns_probabilities(
+def test_model_features_and_probabilities(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(random_forest, "settings", lambda: {"model_features": ["signal", "other"]})

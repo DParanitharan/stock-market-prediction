@@ -1,5 +1,5 @@
-"""The final evaluation: refit the frozen models, score the test period once, and report Tier 1
-and Tier 2 as the README fixes them. Only this module and the diagnosis that explains its results
+"""The final evaluation. It refits the frozen models, scores the test period once and reports Tier 1
+and Tier 2 by the rules in the README. Only this module and the diagnosis that explains its results
 read the vault."""
 
 import hashlib
@@ -60,7 +60,7 @@ class Vault(NamedTuple):
 
 
 class Scoring(NamedTuple):
-    """What one evaluation is scored against: its fold, base rate, VIX cut and dates."""
+    """The fold, base rate, VIX cut and dates that one evaluation is scored against."""
 
     data: Vault
     fold: Fold
@@ -118,8 +118,9 @@ def open_vault() -> Vault:
 
 
 def gradient_boosting_trees(data: Vault) -> dict[str, int]:
-    """D-052 for each fit: the last validation fold's best count scaled by the training rows. On
-    the main fit it must give the count the tuner saved."""
+    """The tree count for each fit, by the rule fixed before the test: the last validation fold's
+    best count scaled by the training rows. On the main fit it must give the count the tuner
+    saved."""
     params = selected("gradient_boosting")
     tuning = pd.read_csv(ARTIFACT_DIR / "gradient_boosting" / "tuning_results.csv")
     grid = gradient_boosting.GRID
@@ -165,7 +166,7 @@ def hit_gain(day: pd.DataFrame) -> float:
 
 
 def daily(scored: pd.DataFrame) -> pd.DataFrame:
-    """Per date: the rank correlation of score and excess return, and the top-10% hit rate gain."""
+    """The rank correlation of score and excess return, and the top-10% hit rate gain, per date."""
     gain = scored.groupby("date")[["score", "label"]].apply(hit_gain)
     frame = pd.DataFrame({"rank_correlation": daily_rank_correlation(scored), "top_10_gain": gain})
     return frame.sort_index()
@@ -191,8 +192,9 @@ def model_metrics(
 def slice_metrics(
     prediction: pd.DataFrame, scored: pd.DataFrame, s: Scoring, flag: bool
 ) -> pd.DataFrame:
-    """The README slices: each year, the 500 most-traded stocks and the rest, calm and volatile.
-    A slice with no rows (2017 may have no day above the VIX cut) is kept with zero rows."""
+    """Metrics for the README slices (each year, the 500 most-traded stocks and the rest, calm and
+    volatile). A slice with no rows, as 2017 may have no day above the VIX cut, is kept with zero
+    rows."""
     years = {str(y): scored["date"].dt.year == y for y in sorted(scored["date"].dt.year.unique())}
     masks = years | {
         "top_500": scored["log_dollar_volume_rank"] > 0,

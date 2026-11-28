@@ -54,7 +54,7 @@ def test_autocorrelation_of_an_alternating_series_is_negative() -> None:
     assert returns.autocorrelation(panel, range(1, 3), min_obs=5)["a"].loc[1] < -0.9
 
 
-def test_cross_sectional_correlation_is_one_for_persistent_ranks() -> None:
+def test_cross_sectional_correlation() -> None:
     panel = pd.DataFrame([[1.0, 2, 3]] * 4, DATES[:4], ["a", "b", "c"])
     mask = panel.notna()
     assert returns.cross_sectional_correlation(panel, mask, range(1, 2)).loc[1] == pytest.approx(1)

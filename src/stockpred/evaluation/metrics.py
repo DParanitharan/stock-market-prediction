@@ -65,7 +65,7 @@ def fold_metrics(
 
 
 def daily_rank_correlation(scored: pd.DataFrame) -> pd.Series:
-    """Per date: Spearman correlation of score and excess return, NaN when either is constant."""
+    """Each date's Spearman correlation of score and excess return, NaN when either is constant."""
     return scored.groupby("date", sort=False)[["score", "excess"]].apply(
         lambda group: (
             group["score"].corr(group["excess"], method="spearman")

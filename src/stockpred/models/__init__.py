@@ -1,4 +1,4 @@
-"""Models: the rule baselines, the four tuned models and their two ensembles, each a `Model`."""
+"""The rule baselines, the four tuned models and their two ensembles, each a `Model`."""
 
 from collections.abc import Callable
 from typing import NamedTuple

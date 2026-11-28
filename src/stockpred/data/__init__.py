@@ -1,3 +1,3 @@
-"""Data layer: downloading raw sources, validating them against their contracts, and writing the
-interim/processed tables. No feature or label logic here.
+"""Downloads the raw sources, checks them against their contracts and writes the interim and
+processed tables. Feature and label logic lives elsewhere.
 """

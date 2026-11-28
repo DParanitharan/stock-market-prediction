@@ -1,4 +1,4 @@
-"""Stock features: non-overlapping log-return segments, volatility, and the per-session rank."""
+"""Stock features from non-overlapping log-return segments, volatility and per-session ranks."""
 
 from typing import Any
 

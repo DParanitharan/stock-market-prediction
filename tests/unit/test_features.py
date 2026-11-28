@@ -19,7 +19,7 @@ def panel(values: dict[str, list[float]]) -> pd.DataFrame:
     return pd.DataFrame(values, index=DATES[: len(next(iter(values.values())))])
 
 
-def test_wide_aligns_to_the_calendar_and_leaves_missing_sessions_empty() -> None:
+def test_wide_aligns_to_calendar() -> None:
     prices = pd.DataFrame(
         {"ticker": pd.Categorical(["a", "a", "b"]), "date": DATES[[0, 2, 1]], "close": [1, 2, 3.0]}
     )
@@ -53,14 +53,14 @@ def test_volatility_needs_enough_returns() -> None:
     assert volatility(close, 3, 3)["a"].iloc[3] > 0
 
 
-def test_rank_is_scaled_to_plus_minus_one_with_average_ties_among_members_only() -> None:
+def test_rank_scaling_and_ties() -> None:
     values = panel({"a": [1.0], "b": [2.0], "c": [2.0], "d": [9.0]})
     mask = panel({"a": [True], "b": [True], "c": [True], "d": [False]})
     assert rank_by_date(values, mask).iloc[0].tolist()[:3] == [-1.0, 0.5, 0.5]
     assert np.isnan(rank_by_date(values, mask)["d"].iloc[0])
 
 
-def test_dollar_volume_median_skips_missing_rows_but_needs_enough() -> None:
+def test_dollar_volume_median() -> None:
     close = panel({"a": [1.0, np.nan, 1.0, 1.0]})
     volume = panel({"a": [10.0, 99.0, 30.0, 20.0]})
     median = median_dollar_volume(close, volume, window=3, min_rows=2)["a"]
@@ -73,7 +73,7 @@ def test_history_counts_sessions_since_the_first_row_inclusive() -> None:
     assert ok["a"].tolist() == [False, True]
 
 
-def test_members_are_the_top_eligible_and_ties_go_to_the_first_ticker() -> None:
+def test_members_top_eligible() -> None:
     dollar_volume = panel({"b": [5.0], "a": [5.0], "c": [9.0], "d": [1.0]})
     eligible = panel({"b": [True], "a": [True], "c": [False], "d": [True]})
     assert members(dollar_volume, eligible, 1).iloc[0].to_dict() == {
@@ -85,7 +85,7 @@ def test_members_are_the_top_eligible_and_ties_go_to_the_first_ticker() -> None:
     assert members(dollar_volume, eligible, 2).iloc[0].sum() == 2
 
 
-def test_universe_needs_a_row_on_the_session_and_ignores_the_future() -> None:
+def test_universe_ignores_future() -> None:
     config = settings() | {
         "volume_window": 2,
         "min_volume_rows": 1,
@@ -104,7 +104,7 @@ def test_universe_needs_a_row_on_the_session_and_ignores_the_future() -> None:
     pd.testing.assert_frame_equal(member.iloc[:3], changed.iloc[:3])
 
 
-def test_stock_features_have_raw_and_ranked_columns_and_ignore_the_future() -> None:
+def test_stock_features_ignore_future() -> None:
     config = settings() | {
         "segments": [[1, 1], [2, 3]],
         "volatility_window": 3,

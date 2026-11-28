@@ -98,7 +98,7 @@ def test_mean_ensemble_matches_rows_by_key() -> None:
         model.fit_predict(table.iloc[:0], table[table["date"].isin(folds[0].train)])
 
 
-def test_stacking_weights_are_non_negative_and_favour_the_informative_member() -> None:
+def test_stacking_weights() -> None:
     table, folds = sample()
     scores = scores_of(table, folds).assign(noise=lambda s: 1 - s["signal"])
 

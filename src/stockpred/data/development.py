@@ -1,4 +1,4 @@
-"""Development data: the interim tables cut before the vault start, so vault rows never load."""
+"""The interim tables cut before the vault start, so vault rows never load."""
 
 from pathlib import Path
 from typing import NamedTuple

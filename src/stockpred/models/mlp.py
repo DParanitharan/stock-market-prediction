@@ -1,4 +1,4 @@
-"""Multilayer perceptron: the grid, an epoch-by-epoch search and a model for one setting."""
+"""Multilayer perceptron, searched epoch by epoch over its grid. `model` builds one setting."""
 
 from collections.abc import Iterator
 from itertools import islice, product
@@ -18,8 +18,8 @@ from stockpred.models import Model
 
 SEEDS = range(5)
 EPOCHS = 40
-# Early stopping stays off: it holds out random rows, which leaks across dates. The L2 penalty
-# (alpha) is divided by the batch size at every step, so the batch size stays fixed.
+# Early stopping is off because it holds out random rows, which leaks across dates. sklearn divides
+# the L2 penalty (alpha) by the batch size at every step, so the batch size stays fixed.
 FIXED = {"learning_rate_init": 3e-4, "batch_size": 1024, "early_stopping": False}
 GRID = [
     {**FIXED, "hidden_layer_sizes": hidden, "alpha": alpha}

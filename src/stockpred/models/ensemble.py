@@ -54,7 +54,7 @@ def complete(rows: pd.DataFrame, scores: pd.DataFrame) -> Array:
 
 def weights(rows: pd.DataFrame, scores: pd.DataFrame) -> LinearRegression:
     """Non-negative least squares of the label on the members' probabilities, over the rows that
-    have saved predictions: for a scored fold, the validation years before it."""
+    have saved predictions (for a scored fold, the validation years before it)."""
     members = matched(rows, scores)
     seen = ~np.isnan(members).any(axis=1)
     if not seen.any():

@@ -15,7 +15,7 @@ def _write(folder: Path, name: str, rows: list[str]) -> None:
     (folder / name).write_bytes("\r\n".join([HEADER, *rows]).encode() if rows else b"")
 
 
-def test_load_keeps_every_ticker_with_its_folder_and_lists_empty_files(tmp_path: Path) -> None:
+def test_load_keeps_tickers_lists_empty(tmp_path: Path) -> None:
     _write(tmp_path / "Stocks", "agm-a.us.txt", ["2016-02-24,10,11,9,10,100,0"])
     _write(tmp_path / "Stocks", "agm_a.us.txt", ["2016-02-24,20,21,19,20,200,0"])
     _write(tmp_path / "Stocks", "dead.us.txt", [])
@@ -77,7 +77,7 @@ def test_each_check_quarantines_a_bad_row(
     assert reason in quarantined["reason"].iloc[0].split(",")
 
 
-def test_duplicates_are_all_quarantined_and_reasons_list_every_failed_check() -> None:
+def test_quarantine_reasons() -> None:
     bad = ("a", "2016-02-24", 0.0, 11.0, 0.0, 10.5, 100)
     clean, quarantined = quarantine(_prices([GOOD, bad]), SESSIONS)
 

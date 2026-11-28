@@ -44,7 +44,7 @@ def test_each_broken_contract_is_rejected(
         validate(table, VAULT, CONFIG)
 
 
-def test_an_input_that_predicts_the_label_too_well_stops_the_build() -> None:
+def test_leaky_input_stops_build() -> None:
     rng = np.random.default_rng(0)
     training = pd.DataFrame({"label": rng.integers(0, 2, 500).astype(float)})
     training["noise"] = rng.normal(size=500)
